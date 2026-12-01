@@ -1,0 +1,46 @@
+/* A 2:3 portrait, generous caption, and the same mobile snap rail as After Dark. */
+#main :is(.xp-grid,.product-grid,.plp-products):has(> .listing-tile) {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,32px);
+}
+#main .listing-tile {
+  position:relative;min-width:0;margin:0;padding:0;overflow:hidden;align-self:stretch;
+  background:#fffcf5;border:1px solid var(--line);border-radius:18px;color:var(--ink);
+}
+#main .tile-stage { position:relative;aspect-ratio:2/3;overflow:hidden;background:var(--parchment); }
+#main .tile-photo { position:absolute;inset:0;display:block;width:100%;height:100%;border:0;border-radius:0; }
+#main .tile-photo :is(img,video) { position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover; }
+#main .tile-photo video { opacity:0;pointer-events:none; }
+#main .tile-photo video.has-frame { opacity:1; }
+#main .tile-caption { padding:clamp(14px,1.5vw,20px);text-align:left; }
+#main .tile-kicker { font-size:.78rem;line-height:1.4;color:var(--gold);letter-spacing:.10em;text-transform:uppercase; }
+#main .tile-caption h3 { font-size:clamp(1.4rem,2.2vw,2.25rem);line-height:1.12;color:inherit;margin:7px 0 12px;letter-spacing:-.015em; }
+#main .tile-caption h3 a { text-decoration:none; }
+#main .tile-meta { display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;font-size:.93rem;color:var(--muted); }
+#main .tile-meta strong { font-size:1.06rem; }
+#main .listing-tile :is(.heart-btn,.tile-play) {
+  position:absolute;display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:50%;
+  border:1px solid #e6d2ac99;background:#30291ee0;color:#fff8e7;z-index:2;
+}
+#main .listing-tile .heart-btn { inset:10px 10px auto auto; }
+#main .listing-tile .heart-btn.selected svg { fill:#f3dfb5; }
+#main .tile-play { inset:auto 10px 10px auto; }
+.tile-play span,.tile-play svg { display:block; }
+.tile-play .pause-icon,.tile-play[data-playing=true] .play-icon { display:none; }
+.tile-play[data-playing=true] .pause-icon { display:block; }
+#main .tile-play[hidden] { display:none; }
+.ad-mode #main .listing-tile { background:#291724;border-color:#543341;color:#f9e2d9; }
+.ad-mode #main .tile-kicker,.ad-mode #main .tile-meta { color:#f6bcab; }
+@media (max-width:850px) and (min-width:651px) {
+  #main :is(.xp-grid,.product-grid,.plp-products):has(> .listing-tile) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width:650px) {
+  #main :is(.xp-grid,.product-grid,.plp-products):has(> .listing-tile) {
+    display:flex;min-width:0;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;
+    gap:14px;padding-bottom:14px;scrollbar-width:thin;scrollbar-color:#aa9066 transparent;
+  }
+  #main .listing-tile { flex:0 0 82%;scroll-snap-align:start; }
+}
+#main .tile-source {
+  position:absolute;bottom:15px;left:12px;pointer-events:none;padding:4px 9px;border-radius:20px;
+  background:#30291edb;color:#fff9ec;font-size:.78rem;line-height:1.4;
+}

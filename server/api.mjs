@@ -41,7 +41,13 @@ const getOrder = async (db, id) => {
 async function catalog(db) {
   const edits = await rows(db, "SELECT * FROM catalog"),
     map = new Map([...initialProducts, ...couplesProducts, ...initialExperiences, ...ncrDates, ...darkProducts, ...honeymoonExtras, ...honeymoonDates].map((p) => [p.id, { ...p }]));
-  for (const r of edits) map.set(r.id, JSON.parse(r.data));
+  for (const row of edits) {
+    const saved = JSON.parse(row.data);
+    const seed = map.get(row.id);
+    if (!saved.video && !saved.afterDark && seed?.image === saved.image && seed?.video?.startsWith("/images/previews/"))
+      saved.video = seed.video;
+    map.set(row.id, saved);
+  }
   const usage = await rows(
     db,
     "SELECT product_id,SUM(qty) AS n FROM reservations GROUP BY product_id",
@@ -118,7 +124,7 @@ async function saveExperience(db, b) {
     active: b.active,
     revision: revision + 1,
   };
-  if (!listing.afterDark && photos.some(url => /^\/(?:images\/after-dark|api\/media\/night)\//.test(url))) fail(400,"Use a normal-mode photo or change the audience.");
+  if (!listing.afterDark && [...photos,listing.video].some(url => /^\/(?:images\/after-dark|api\/media\/night)\//.test(url))) fail(400,"Use normal-mode media or change the audience.");
   if (!listing.name || !listing.city || !listing.detail || !listing.vibe)
     fail(400, "Enter a title, city, vibe and description.");
   const saved = await stmt(db,
@@ -838,13 +844,13 @@ export async function api(req, env, u) {
         tag: clean(b.tag, 40),
         favourite: b.favourite === true,
         afterDark: b.afterDark === true,
-        video: b.afterDark && b.video ? listingUrl(b.video, "video") : "",
+        video: b.video ? listingUrl(b.video, "video") : "",
         active: !!b.active,
         price: Number(b.price),
         stock: Number(b.stock),
       };
-      if (!p.afterDark && /^\/(?:images\/after-dark|api\/media\/night)\//.test(p.image))
-        fail(400, "Choose a normal-mode image or set the audience to After Dark.");
+      if (!p.afterDark && [p.image,p.video].some(url=>/^\/(?:images\/after-dark|api\/media\/night)\//.test(url)))
+        fail(400, "Choose normal-mode media or set the audience to After Dark.");
       if (
         !goodId(p.id) ||
         !p.name ||

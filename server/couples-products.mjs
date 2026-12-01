@@ -3,6 +3,7 @@ function family(category, photo, tag, spec, entries) {
   return entries.map(([id, name, price, detail]) => ({
     id: "duo-" + id, name, category, price, detail, tag,
     image: "/images/couples/" + photo + ".webp",
+    video: "/images/previews/" + photo + ".mp4",
     spec: spec + " · Illustrative collection photograph.",
     active: true, stock: 0,
   }));

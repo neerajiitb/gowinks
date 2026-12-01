@@ -1,3 +1,4 @@
+import { listingTile, featuredSequence, uniqueListings, syncTileFilms } from "./listing-tiles.js";
 import { icon } from "./icons.js";
 
 const labels = { activity: "Activities", spot: "Spots", property: "Stays" };
@@ -39,19 +40,22 @@ export function mountExperiences(main, listings, id, { esc, fmt, night=false, se
   function filter(updateUrl) {
     const values = Object.fromEntries(new FormData(form));
     const q = (values.q || "").trim().toLowerCase();
-    const visible = listings.filter(item =>
+    const visible = uniqueListings(listings.filter(item =>
       (!values.kind || listingKind(item) === values.kind) && (!values.city || item.city === values.city) &&
-      (!values.vibe || item.vibe === values.vibe) && (!q || [item.name, item.city, item.location, item.detail, item.vibe].join(" ").toLowerCase().includes(q)));
+      (!values.vibe || item.vibe === values.vibe) && (!q || [item.name, item.city, item.location, item.detail, item.vibe].join(" ").toLowerCase().includes(q))));
     if (updateUrl) {
       const query = new URLSearchParams(Object.entries(values).filter(([, value]) => value));
       window.history.replaceState(null, "", root+"/experiences" + (query.size ? "?" + query : ""));
     }
     main.querySelector(".xp-count").textContent = visible.length + (visible.length === 1 ? " listing" : " listings");
-    main.querySelector(".xp-grid").innerHTML = visible.map(item => `<a href="${root}/experiences/${esc(item.id)}" class="xp-card">
-      <div class="xp-card-image"><img loading="lazy" src="${esc(item.image)}" alt=""><span>${singular[listingKind(item)]}</span></div>
-      <div class="xp-location">${esc([item.city,item.vibe].filter(Boolean).join(" · "))}</div><h2>${esc(item.name)}</h2>
-      <div class="xp-card-meta">${esc(item.duration || "")}${item.kind === "activity" && !item.preview ? ` · ${fmt(item.price)} for two` : ""}${item.preview ? " · Preview" : ""}</div></a>`).join("") ||
+    main.querySelector(".xp-grid").innerHTML = featuredSequence(visible).map(item => listingTile({
+      item, href:root+"/experiences/"+encodeURIComponent(item.id), esc, video:item.video,
+      label:[singular[listingKind(item)],item.city].filter(Boolean).join(" · "),
+      detail:[item.vibe,item.duration,item.preview?"Preview":""].filter(Boolean).join(" · "),
+      amount:item.kind==="activity" && !item.preview ? fmt(item.price)+" for two" : "",
+    })).join("") ||
       '<div class="xp-empty"><h2>No matches</h2><p>Try a different city, mood, or listing type.</p></div>';
+    syncTileFilms();
   }
   form.oninput = () => filter(true);
   form.onsubmit = event => { event.preventDefault(); filter(true); };

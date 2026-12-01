@@ -4,6 +4,7 @@ import { badges, syncActivity } from "./shop-activity.js";
 import { createShopMotion } from "./motion.js";
 import { darkToken, darkProduct, darkDate, mountDark, inDark, leaveDark, stopDarkFilms } from "./after-dark.js";
 import { mountExperiences } from "./experiences.js";
+import { uniqueListings, featuredSequence, listingTile, syncTileFilms } from "./listing-tiles.js";
 import { activityCheckout, activityGift, ownedPassInfo, receivedPassCard } from "./activity-passes.js";
 import { watchShop, mountReels } from "./reels.js";
 import { settings as defaults } from "./catalog.js";
@@ -99,7 +100,7 @@ const toolButton = (act, label, glyph, extra = "") =>
   `<button type="button" class="shop-tool" data-act="${act}" aria-label="${esc(label)}"><span class="tool-icon">${icon(glyph)}${extra}</span><span>${esc(label)}</span></button>`;
 const editList = () => state.settings.edits || [];
 const groupLinks = (c) =>
-  state.products
+  uniqueListings(state.products)
     .filter((p) => p.category === c.id)
     .slice(0, 5)
     .map((p) => link("/product/" + p.id, esc(p.name)))
@@ -123,7 +124,7 @@ function header() {
     badge = n ? '<span class="cart-dot">' + n + "</span>" : "";
 
   document.body.classList.toggle("ad-mode", inDark());
-  document.querySelector('meta[name="theme-color"]').content = inDark() ? "#35104b" : "#35251f";
+  document.querySelector('meta[name="theme-color"]').content = inDark() ? "#35104b" : "#44392c";
   const page = hash().split("?")[0].split("/")[1];
   document.body.classList.toggle("directory-mode", experiencePages.includes(page) || page === "connect");
   if (inDark()) {
@@ -208,8 +209,14 @@ const head = (sub, title, route, label) =>
 const tile = (route, name, image) =>
   `<a class="retail-tile" href="#${esc(route)}"><img loading="lazy" src="${esc(image)}" alt=""><span>${esc(name)}</span></a>`;
 const catCard = (c) => tile("/shop/" + c.id, c.name, c.image);
-const card = (p) =>
-  `<article class="product"><a class="pimage" href="#/product/${esc(p.id)}"><img loading="lazy" src="${esc(p.image)}" alt="${esc(p.name)}"><span class="card-view">VIEW DETAILS</span></a><button class="heart-btn ${wishlist().includes(p.id) ? "selected" : ""}" data-heart="${esc(p.id)}" aria-pressed="${wishlist().includes(p.id)}" aria-label="Save ${esc(p.name)}">${icon("heart")}</button>${badges(p, esc)}<h3>${link("/product/" + p.id, esc(p.name))}</h3><div class="price">${fmt(p.price)}${p.available ? "" : " · Awaiting stock"}</div></article>`;
+const card = p => listingTile({
+  item:p, href:"#/product/"+p.id, esc,
+  video:p.video || state.settings.reels?.find(reel=>reel.productId === p.id)?.video,
+  label:category(p.category)?.name || "Winks Products",
+  amount:fmt(p.price), detail:p.available ? "View product" : "Awaiting stock",
+  badges:badges(p,esc),
+  heart:`<button class="heart-btn ${wishlist().includes(p.id) ? "selected" : ""}" data-heart="${esc(p.id)}" aria-pressed="${wishlist().includes(p.id)}" aria-label="Save ${esc(p.name)}">${icon("heart")}</button>`,
+});
 const crumbs = (label) =>
   `<div class="crumb">${link("/", "Home")} &nbsp;/&nbsp; ${esc(label)}</div>`;
 const intro = (sub, t, p = "") =>
@@ -228,6 +235,8 @@ function recommendations() {
       (!recFilter || p.category === recFilter) &&
       (!recStock || p.available > 0),
   );
+  list = uniqueListings(list);
+  if (recSort === "featured") list = featuredSequence(list);
   if (recSort === "low") list.sort((a, b) => a.price - b.price);
   if (recSort === "high") list.sort((a, b) => b.price - a.price);
   return `<h2>Recommended for you</h2><div class="rec-tools"><button class="rec-filter" data-act="rec-filter" aria-label="Filter recommended products">${icon("filter")}</button><div class="rec-scroll"><button class="${recFilter ? "" : "chosen"}" data-rec="">All</button>${cats()
@@ -393,12 +402,13 @@ function shop(route) {
           .toLowerCase()
           .includes(query.toLowerCase())),
   );
-  const matches = source.filter(
+  let matches = uniqueListings(source.filter(
     (p) =>
       (!filters.stock || p.available > 0) &&
       (filters.range === "all" ||
         (filters.range === "under" ? p.price < 1500 : p.price >= 1500)),
-  );
+  ));
+  if (filters.sort === "featured") matches = featuredSequence(matches);
   if (filters.sort === "low") matches.sort((a, b) => a.price - b.price);
   if (filters.sort === "high") matches.sort((a, b) => b.price - a.price);
   if (filters.sort === "name")
@@ -419,7 +429,7 @@ function shop(route) {
         "/shop/" + cat.id,
         esc(cat.name) +
           " (" +
-          state.products.filter((p) => p.category === cat.id).length +
+          uniqueListings(state.products.filter((p) => p.category === cat.id)).length +
           ")",
         "filter-check " + (cat.id === c?.id ? "checked" : ""),
       ),
@@ -457,7 +467,7 @@ function detail(id) {
     .map(([i, n]) => `<div>${icon(i)}${n}</div>`)
     .join(
       "",
-    )}</div></div></div><section class="pd-related">${head("", "You may also like")}<div class="product-grid">${state.products
+    )}</div></div></div><section class="pd-related">${head("", "You may also like")}<div class="product-grid">${uniqueListings(state.products)
     .filter((v) => v.id !== id)
     .slice(0, 4)
     .map(card)
@@ -542,7 +552,7 @@ async function toggleHeart(button) {
 }
 function searchResults(query) {
   const q = query.trim().toLowerCase(),
-    items = state.products.filter((p) =>
+    items = uniqueListings(state.products).filter((p) =>
       (p.name + " " + category(p.category)?.name + " " + p.detail)
         .toLowerCase()
         .includes(q),
@@ -764,7 +774,7 @@ function render() {
   else if (page === "edit") {
     const e = editList().find((e) => e.id === route[2]);
     main.innerHTML = e
-      ? `<div class="inside">${crumbs(e.name)}${intro("", e.name)}<div class="product-grid">${e.items.map(product).filter(Boolean).map(card).join("")}</div></div>`
+      ? `<div class="inside">${crumbs(e.name)}${intro("", e.name)}<div class="product-grid">${uniqueListings(e.items.map(product)).map(card).join("")}</div></div>`
       : '<div class="inside">' +
         empty("Collection unavailable", "Discover the rest of the boutique.") +
         "</div>";
@@ -780,7 +790,7 @@ function render() {
       );
   } else if (page === "wishlist") {
     const saved = state.products.filter((p) => wishlist().includes(p.id));
-    main.innerHTML = `<div class="inside">${crumbs("Wishlist")}${intro("SAVED FOR LATER", "Your wishlist")}${saved.length ? '<div class="product-grid">' + saved.map(card).join("") + "</div>" : empty("No saved favourites yet", "Tap the heart on a product to keep it here.")}</div>`;
+    main.innerHTML = `<div class="inside">${crumbs("Wishlist")}${intro("SAVED FOR LATER", "Your wishlist")}${saved.length ? '<div class="product-grid">' + uniqueListings(saved).map(card).join("") + "</div>" : empty("No saved favourites yet", "Tap the heart on a product to keep it here.")}</div>`;
   } else if (page === "account" || page === "checkout") {
     main.innerHTML = account();
     if (accountTab === "orders" && state.user) {
@@ -797,8 +807,7 @@ function render() {
     }
     if (page === "checkout") checkout();
   } else if (page === "gifting")
-    main.innerHTML = `<div class="inside">${crumbs("Gifting guide")}${intro("FOR SOMEONE SPECIAL", "The gifting guide", "Choose a gift for their favourite kind of evening.")}<div class="category-grid">${cats().map(catCard).join("")}</div><section class="cross-section">${head("CURATED GIFTS", "Made for <em>two</em>")}<div class="product-grid">${state.products
-      .filter((p) => p.category === "gifts")
+    main.innerHTML = `<div class="inside">${crumbs("Gifting guide")}${intro("FOR SOMEONE SPECIAL", "The gifting guide", "Choose a gift for their favourite kind of evening.")}<div class="category-grid">${cats().map(catCard).join("")}</div><section class="cross-section">${head("CURATED GIFTS", "Made for <em>two</em>")}<div class="product-grid">${uniqueListings(state.products.filter((p) => p.category === "gifts"))
       .map(card)
       .join("")}</div></section></div>`;
   else if (page === "offers")
@@ -842,6 +851,7 @@ function render() {
   const viewed = page === "product" || page === "after-dark" ? product(route[2]) : null;
   syncActivity(state, page, viewed?.id || "", !!darkToken(), api);
   syncHome();
+  syncTileFilms();
   document.title =
     (page === "product"
       ? product(route[2])?.name
@@ -919,6 +929,7 @@ document.addEventListener("click", async (e) => {
   if (el.hasAttribute("data-rec")) {
     recFilter = el.dataset.rec;
     $("#recommend").innerHTML = recommendations();
+    syncTileFilms();
     return;
   }
   if (el.dataset.heart) {
@@ -1248,6 +1259,7 @@ document.addEventListener("submit", (e) => {
     recStock = d.has("stock");
     close();
     $("#recommend").innerHTML = recommendations();
+    syncTileFilms();
   }
 });
 

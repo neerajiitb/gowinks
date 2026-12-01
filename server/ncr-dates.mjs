@@ -109,7 +109,7 @@ export const ncrDates = ncrGuide.map(([slug, city, category, location, name, det
     kind: category === "Stay" ? "property" : "spot",
     category, vibe: category, city, location, name, detail, sourceUrl,
     mapUrl: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(`${location}, ${city}, India`),
-    image, photos: [image], duration: "For two",
+    image, video: `/images/previews/${category.toLowerCase()}.mp4`, photos: [image], duration: "For two",
     active: true, editorial: true, preview: false,
     stock: 0, price: 0, revision: 0,
   };

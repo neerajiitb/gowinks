@@ -1,23 +1,23 @@
 body:not(.ad-mode) {
-  --espresso: #35251f;
-  --velvet-plum: #533843;
-  --dusty-rose: #af7785;
-  --petal: #eed9d4;
-  --parchment: #f2e8da;
-  --champagne: #d9bc89;
-  --wine: var(--velvet-plum);
-  --garnet: var(--espresso);
-  --ink: #342720;
-  --muted: #69574e;
-  --paper: #fcf8f1;
-  --pink: var(--petal);
-  --blush: #f6ede4;
-  --peach: #fff5e7;
-  --coral: #854d60;
-  --gold: #785627;
-  --line: #d8c7b4;
-  --film-base: var(--espresso);
-  --mast-gradient: linear-gradient(110deg, #2c201b, #453127 62%, #533843);
+  --umber: #44392c;
+  --bronze: #6d512f;
+  --antique-gold: #af8b50;
+  --sandstone: #e9ddc6;
+  --parchment: #f0e7d7;
+  --champagne: #dfc38a;
+  --wine: var(--bronze);
+  --garnet: var(--umber);
+  --ink: #302b24;
+  --muted: #645949;
+  --paper: #faf7ef;
+  --pink: var(--sandstone);
+  --blush: #f3ecdf;
+  --peach: #fff9e9;
+  --coral: #72562c;
+  --gold: #76582e;
+  --line: #d8cab1;
+  --film-base: var(--umber);
+  --mast-gradient: linear-gradient(110deg, #322b23, #574836 62%, #6d512f);
 }
 .destination-bar {
   display: flex;
@@ -25,7 +25,7 @@ body:not(.ad-mode) {
   justify-content: space-between;
   gap: 8px;
   padding-inline: clamp(12px, 4vw, 64px);
-  background: var(--espresso);
+  background: var(--umber);
   color: var(--peach);
 }
 .destination-bar .module-nav,
@@ -39,11 +39,11 @@ body:not(.ad-mode) {
   color: var(--peach);
   font-weight: 600;
 }
-.destination-bar .module-nav a[aria-current] { color: var(--peach); background: #d9bc8918; box-shadow: inset 0 -2px var(--champagne); }
+.destination-bar .module-nav a[aria-current] { color: var(--peach); background: #dfc38a18; box-shadow: inset 0 -2px var(--champagne); }
 .destination-bar .ad-entry { min-height: 40px; color: var(--peach)!important; }
 body:not(.ad-mode) .shop-mast {
-  background: linear-gradient(110deg, var(--paper), #f4e7d5 68%, #ead7c5);
-  color: var(--velvet-plum);
+  background: linear-gradient(110deg, var(--paper), #f2e9d8 68%, #e7d7b7);
+  color: var(--bronze);
   border-bottom: 1px solid var(--line);
 }
 body:not(.ad-mode) .shop-mast .gw-wordmark { filter: brightness(0) saturate(100%) invert(14%) sepia(14%) saturate(1088%) hue-rotate(335deg); }
@@ -53,54 +53,54 @@ body:not(.ad-mode) .nav-parent:hover { color: var(--coral); }
 body:not(.ad-mode) .nav-monogram { background: var(--wine); }
 body:not(.ad-mode) .inside { background: var(--paper); }
 body:not(.ad-mode) :is(.shop-live, .shop-badges span, .retail-foot, .notice, .feedback, .chip, .activity-pass-summary) { background: var(--blush); color: var(--wine); }
-body:not(.ad-mode) .shop-live span::before { background: var(--dusty-rose); }
-body:not(.ad-mode) .rec-tools { background: #fcf8f1f5; border-color: var(--line); }
-body:not(.ad-mode) .card-view { background: #35251fed; }
-body:not(.ad-mode) .plp-banner::after { background: #35251fad; }
+body:not(.ad-mode) .shop-live span::before { background: var(--antique-gold); }
+body:not(.ad-mode) .rec-tools { background: #faf7eff5; border-color: var(--line); }
+body:not(.ad-mode) .card-view { background: #44392ced; }
+body:not(.ad-mode) .plp-banner::after { background: #44392cad; }
 body:not(.ad-mode) .pd-buy button:first-child { background: var(--wine); color: white; border-color: var(--wine); }
 body:not(.ad-mode) .xp-cover { background: var(--mast-gradient); }
-body:not(.ad-mode) :is(.xp-cover h1 span, .wc-hero h1 i) { color: var(--petal); font: 400 1.07em/1.1 var(--font-family); letter-spacing: 0; }
-body:not(.ad-mode) .xp-gallery-stage { background: var(--espresso); }
-body:not(.ad-mode) .xp-card-image span { background: #3d2b22ed; }
+body:not(.ad-mode) :is(.xp-cover h1 span, .wc-hero h1 i) { color: var(--sandstone); font: 400 1.07em/1.1 var(--font-family); letter-spacing: 0; }
+body:not(.ad-mode) .xp-gallery-stage { background: var(--umber); }
+body:not(.ad-mode) .xp-card-image span { background: #4a3b27ed; }
 body:not(.ad-mode) .xp-preview-note { background: var(--blush); border-color: var(--coral); }
 body:not(.ad-mode) :is(.wc,.wc-home) { --wc-wine: var(--wine); --wc-ink: var(--ink); --wc-paper: var(--paper); --wc-brass: var(--champagne); --wc-line: var(--line); }
-body:not(.ad-mode) :is(.wc-home,.wc-hero)::after { background: linear-gradient(90deg, #35251feb 3%, #533843bd 40%, transparent 85%); }
-body:not(.ad-mode) .wc-hero-btn { background: var(--petal); color: var(--wine); }
+body:not(.ad-mode) :is(.wc-home,.wc-hero)::after { background: linear-gradient(90deg, #44392ceb 3%, #6d512fbd 40%, transparent 85%); }
+body:not(.ad-mode) .wc-hero-btn { background: var(--sandstone); color: var(--wine); }
 .garden-hero {
   isolation: isolate;
   position: relative;
   display: grid;
   align-items: center;
   min-height: clamp(420px, 42vw, 700px);
-  background: var(--petal);
+  background: var(--sandstone);
   color: var(--ink);
   overflow: hidden;
 }
 .garden-art { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 27%; }
-.garden-hero::before { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg,#fcf2e4f7 0%,#f7e8d8de 29%,#eed9d440 52%,transparent 68%); }
+.garden-hero::before { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg,#fcf2e4f7 0%,#f7e8d8de 29%,#e9ddc640 52%,transparent 68%); }
 .garden-copy { width: min(48%, 680px); margin: 0 0 0 clamp(28px, 7.4vw, 135px); padding-block: clamp(30px,4vw,72px); }
-.garden-label { display: flex; align-items: center; gap: 12px; margin: 0 0 18px; text-transform: uppercase; font: 700 .77rem/1.5 var(--font-family); letter-spacing: .18em; color: var(--velvet-plum); }
+.garden-label { display: flex; align-items: center; gap: 12px; margin: 0 0 18px; text-transform: uppercase; font: 700 .77rem/1.5 var(--font-family); letter-spacing: .18em; color: var(--bronze); }
 .garden-label::before { content: ""; height: 1px; width: 30px; background: var(--gold,currentColor); }
-.garden-copy h1 { margin: 0; color: var(--espresso); font: 500 clamp(3.5rem,6.1vw,7rem)/.98 var(--font-family); letter-spacing: -.055em; overflow-wrap: break-word; }
-.garden-copy h1 em { display: block; font: 400 1em/1.05 var(--font-family); letter-spacing: -.025em; color: var(--velvet-plum); }
+.garden-copy h1 { margin: 0; color: var(--umber); font: 500 clamp(3.5rem,6.1vw,7rem)/.98 var(--font-family); letter-spacing: -.055em; overflow-wrap: break-word; }
+.garden-copy h1 em { display: block; font: 400 1em/1.05 var(--font-family); letter-spacing: -.025em; color: var(--bronze); }
 .garden-tagline { margin: 12px 0 24px; max-width: 37ch; font: 600 clamp(1rem,1.15vw,1.2rem)/1.6 var(--font-family); color: var(--ink); }
 .garden-actions { display: flex; gap: 12px 23px; align-items: center; flex-wrap: wrap; }
 .garden-actions a { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; font: 700 .91rem/1.35 var(--font-family); }
-.garden-shop { padding: 0 24px; background: var(--velvet-plum); color: white; border-radius: 5px; text-decoration: none; }
-.garden-shop:hover { background: var(--espresso); }
-.garden-explore { color: var(--espresso); text-decoration: underline; text-underline-offset: 5px; }
+.garden-shop { padding: 0 24px; background: var(--bronze); color: white; border-radius: 5px; text-decoration: none; }
+.garden-shop:hover { background: var(--umber); }
+.garden-explore { color: var(--umber); text-decoration: underline; text-underline-offset: 5px; }
 body:not(.ad-mode) .category-stage { background: linear-gradient(var(--parchment),var(--paper)); padding-top: clamp(20px,3.4vw,54px); }
 body:not(.ad-mode) :is(.category-stage,.watch-shop,.picked,.recommend) > h2 {
-  color: var(--velvet-plum); font: 500 clamp(2.2rem,3.8vw,4.1rem)/1.06 var(--font-family); letter-spacing: -.045em;
+  color: var(--bronze); font: 500 clamp(2.2rem,3.8vw,4.1rem)/1.06 var(--font-family); letter-spacing: -.045em;
 }
 body:not(.ad-mode) .category-stage > h2::before {
-  content: "✿"; display: block; font: 400 1.25rem/1.4 Georgia,serif; color: var(--dusty-rose); margin-bottom: 4px;
+  content: "✿"; display: block; font: 400 1.25rem/1.4 Georgia,serif; color: var(--antique-gold); margin-bottom: 4px;
 }
-body:not(.ad-mode) .retail-tile { box-shadow: 0 3px 12px #35251f1c; }
+body:not(.ad-mode) .retail-tile { box-shadow: 0 3px 12px #44392c1c; }
 body:not(.ad-mode) .mosaic { gap: clamp(6px,1vw,16px); }
 body:not(.ad-mode) .retail-tile span { letter-spacing: -.015em; }
 @media (max-width: 969px) {
-  body:not(.ad-mode) #mobile-dock { background: #35251ff5; }
+  body:not(.ad-mode) #mobile-dock { background: #44392cf5; }
   body:not(.ad-mode) .xp-mobile-entry { background: var(--blush); color: var(--wine); }
 }
 @media (max-width: 650px) {
@@ -110,7 +110,7 @@ body:not(.ad-mode) .retail-tile span { letter-spacing: -.015em; }
   .destination-bar .module-nav svg { display: none; }
   .garden-hero { display: block; min-height: 0; padding-top: clamp(182px,48vw,306px); }
   .garden-art { height: auto; aspect-ratio: 1.68; object-position: 80% 18%; }
-  .garden-hero::before { background: linear-gradient(to bottom,transparent 0,transparent 26vw,var(--petal) 58vw,var(--petal) 100%); }
+  .garden-hero::before { background: linear-gradient(to bottom,transparent 0,transparent 26vw,var(--sandstone) 58vw,var(--sandstone) 100%); }
   .garden-copy { width: auto; margin: 0; padding: 0 7% 32px; }
   .garden-label { margin-bottom: 10px; }
   .garden-copy h1 { font-size: clamp(2.8rem,10.4vw,4rem); line-height: 1.1; }
@@ -122,14 +122,14 @@ body:not(.ad-mode) .retail-tile span { letter-spacing: -.015em; }
 @media (max-width: 355px) {
   .destination-bar .module-nav a, .destination-bar .ad-entry { padding-inline: 4px; }
 }
-body:not(.ad-mode) .garden-signoff { color: var(--petal); font: 400 1.95rem/1.2 var(--font-family); }
+body:not(.ad-mode) .garden-signoff { color: var(--sandstone); font: 400 1.95rem/1.2 var(--font-family); }
 .navigation-petals { position: fixed; inset: 0 0 auto; z-index: 15; height: 145px; pointer-events: none; overflow: hidden; }
 .navigation-petals i {
   position: absolute; top: 0; left: 0; width: 11px; height: 18px; opacity: 0;
   border-radius: 85% 18% 80% 30%;
-  background: linear-gradient(135deg, #fff1de, #e0aeb3 44%, #a16878);
+  background: linear-gradient(135deg, #fff1de, #d7bd8f 44%, #957748);
 }
-.navigation-petals i:nth-child(even) { width: 9px; height: 13px; background: linear-gradient(135deg,#f4ddcf,#cf9aa3 55%,#a16878); }
+.navigation-petals i:nth-child(even) { width: 9px; height: 13px; background: linear-gradient(135deg,#f4e7d0,#c8b38a 55%,#957748); }
 @media (prefers-reduced-motion: reduce) { .navigation-petals { display: none; } }
 @media (max-width: 650px) {
   body:not(.ad-mode) .retail-credit { flex-direction: column; text-align: center; }
@@ -141,7 +141,7 @@ body:not(.ad-mode) .garden-signoff { color: var(--petal); font: 400 1.95rem/1.2 
 .directory-tools svg {height:22px;width:22px}
 .date-cover {position:relative;isolation:isolate;display:grid;align-items:center;min-height:clamp(340px,36vw,565px);overflow:hidden;background:var(--parchment,#f5e2eb)}
 .date-art {position:absolute;z-index:-2;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
-.date-cover::before {content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,#fbf1e3fa 0%,#f7ecdbef 30%,#eedbd153 61%,transparent 78%)}
+.date-cover::before {content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,#fbf1e3fa 0%,#f3e6cdef 30%,#e5d6bd53 61%,transparent 78%)}
 .date-copy {padding:clamp(26px,5vw,76px) 6vw;max-width:57%}
 .date-copy h1,.concierge-page h1,.connect-soon h1 {font:500 clamp(3.2rem,6.4vw,6.8rem)/1.06 var(--font-family);letter-spacing:-.02em;margin:0;color:var(--wine)}
 .date-copy em {font:400 1em/1.05 var(--font-family);display:block}
@@ -176,30 +176,61 @@ body:not(.ad-mode) .garden-signoff { color: var(--petal); font: 400 1.95rem/1.2 
 body:not(.ad-mode) .date-cover {
   box-shadow: inset 0 -1px var(--line);
 }
-body:not(.ad-mode) .date-copy h1 { color: var(--espresso); }
+body:not(.ad-mode) .date-copy h1 { color: var(--umber); }
 body:not(.ad-mode) .date-copy em { color: var(--coral); }
-body:not(.ad-mode) .garden-shop { background: var(--velvet-plum); color: var(--peach); }
-body:not(.ad-mode) .garden-shop:hover { background: var(--espresso); }
+body:not(.ad-mode) .garden-shop { background: var(--bronze); color: var(--peach); }
+body:not(.ad-mode) .garden-shop:hover { background: var(--umber); }
 body:not(.ad-mode) .date-section-head a,
 body:not(.ad-mode) .garden-explore { text-decoration-color: var(--gold); }
-body:not(.ad-mode) .shop-mast .gw-sigil {
-  filter: brightness(0) saturate(100%) invert(36%) sepia(36%) saturate(707%) hue-rotate(355deg);
-}
-body:not(.ad-mode) .retail-credit .gw-sigil {
-  filter: brightness(0) saturate(100%) invert(84%) sepia(28%) saturate(511%) hue-rotate(353deg);
-}
 body:not(.ad-mode) :is(.plp-products .product,.pd-prices,.delivery-panel,.filter-chips,.suggestions,.xp-fields input,.xp-fields select,.dialog-top,.plp-tools select) {
   background-color: var(--paper);
   color: var(--ink);
 }
 body:not(.ad-mode) :is(.plp-side,.retail-foot) { background-color: var(--parchment); }
-body:not(.ad-mode) .plp-tools { background-color: var(--espresso); }
+body:not(.ad-mode) .plp-tools { background-color: var(--umber); }
 body:not(.ad-mode) .xp-filters fieldset span,
 body:not(.ad-mode) .xp-tags span { background-color: var(--blush); }
-body:not(.ad-mode) .xp-filters input:checked + span { background-color: var(--velvet-plum); color: var(--peach); }
+body:not(.ad-mode) .xp-filters input:checked + span { background-color: var(--bronze); color: var(--peach); }
 body:not(.ad-mode) .plan-card { background: linear-gradient(140deg,var(--paper) 15%,var(--parchment)); border-top-color: var(--champagne); }
 body:not(.ad-mode) .retail-credit { border-top-color: var(--champagne); }
-body:not(.ad-mode) .shop-nav .nav-parent:hover { background: var(--parchment); color: var(--espresso); }
+body:not(.ad-mode) .shop-nav .nav-parent:hover { background: var(--parchment); color: var(--umber); }
 body:not(.ad-mode) :focus-visible { outline-color: var(--gold); }
 body:not(.ad-mode) :is(.destination-bar,.retail-credit,#mobile-dock,.plp-tools) :focus-visible { outline-color: var(--champagne); }
-body:not(.ad-mode) ::selection { background: var(--petal); color: var(--espresso); }
+body:not(.ad-mode) ::selection { background: var(--sandstone); color: var(--umber); }
+
+/* Ivory marble and satin brass from the daytime identity. */
+body:not(.ad-mode) {
+  --stone: url("/images/ivory-marble.svg");
+  background-color: var(--paper);
+  accent-color: var(--bronze);
+}
+body:not(.ad-mode) :is(.xp-directory,.concierge-page,.connect-soon,.category-stage,.picked,.watch-shop,.plp,.inside,.pdp) {
+  background-color: var(--paper);
+  background-image: linear-gradient(#faf7ef82,#faf7efaa),var(--stone);
+  background-size: auto,960px 640px;
+}
+body:not(.ad-mode) .shop-mast { background: linear-gradient(100deg,#fbf8efee,#eee3cfed),var(--stone) center/cover; }
+body:not(.ad-mode) .destination-bar { background: linear-gradient(105deg,#403629,#67563e); }
+body:not(.ad-mode) :is(.date-cover,.garden-hero) { background: #705f49; color: var(--peach); }
+body:not(.ad-mode) :is(.date-art,.garden-art) { filter: sepia(.45) saturate(.65); }
+body:not(.ad-mode) :is(.date-cover,.garden-hero)::before {
+  background: linear-gradient(90deg,#3e3429f7 0%,#4c3f30ed 28%,#554939aa 48%,#725d4238 73%,#a8956f12);
+}
+body:not(.ad-mode) :is(.date-cover,.garden-hero) :is(h1,h1 em,.garden-tagline,.garden-label,.garden-explore) { color: #fffaeb; }
+body:not(.ad-mode) :is(.date-cover,.garden-hero) .garden-label::before { background: var(--champagne); }
+body:not(.ad-mode) :is(.date-cover,.garden-hero) .garden-shop { background: #f7eedc; color: #453720; box-shadow: inset 0 0 0 1px #d8bf90; }
+body:not(.ad-mode) :is(.date-cover,.garden-hero) .garden-shop:hover { background: #e7cfa2; }
+body:not(.ad-mode) :is(.date-cover,.garden-hero) .garden-explore { text-decoration-color: var(--champagne); }
+body:not(.ad-mode) :is(.plan-card,.wc-panel,.retail-foot) { background: linear-gradient(115deg,#efe5d4e8,#f8f3e8dd),var(--stone) center/cover; }
+body:not(.ad-mode) :is(.stack input,.stack textarea,.stack select,.xp-fields select,.xp-fields input) { background-color: #fffdf7; color: var(--ink); border-color: #bbae93; }
+body:not(.ad-mode) :is(.plp-title h1,.product-categories a,.price,.tile-meta strong,.garden-label,.wc-filters label) { color: var(--bronze); }
+body:not(.ad-mode) .product-categories a[aria-current],
+body:not(.ad-mode) .product-categories a:hover { background: var(--umber); color: var(--peach); }
+body:not(.ad-mode) .retail-credit { background: var(--mast-gradient); }
+body:not(.ad-mode) dialog::backdrop { background-color: #352d2380; }
+body:not(.ad-mode) #toast { background: var(--umber); color: var(--peach); }
+@media (max-width:650px) {
+  body:not(.ad-mode) :is(.date-cover,.garden-hero)::before {
+    background:linear-gradient(0deg,#4b3e2f 0%,#4b3e2f calc(100% - 43vw),#5d513dc2 calc(100% - 28vw),#53442c08 100%);
+  }
+}

@@ -1,3 +1,4 @@
+import { uniqueListings } from "./listing-tiles.js";
 import { badges } from "./shop-activity.js";
 const key = "gw.after-dark";
 let pass;
@@ -90,7 +91,7 @@ export function mountDark(main, id, { api, esc, fmt, render, checkout, resume, r
   }
   if (["experiences","invite","invites","activity-checkout"].includes(id)) { experience(dates); return; }
   const href = p => "#/after-dark/" + encodeURIComponent(p.id);
-  const cards = listings.map(p => `<article class="ad-card"><div class="ad-portrait">${film(p, esc)}</div><div class="ad-caption">${badges(p, esc)}<span>${esc(p.tag || "After Dark")}</span><h3><a href="${href(p)}">${esc(p.name)}</a></h3><div><strong>${fmt(p.price)}</strong><a href="${href(p)}">View product <span aria-hidden="true">›</span></a></div></div></article>`).join("");
+  const cards = uniqueListings(listings).map(p => `<article class="ad-card"><div class="ad-portrait">${film(p, esc)}</div><div class="ad-caption">${badges(p, esc)}<span>${esc(p.tag || "After Dark")}</span><h3><a href="${href(p)}">${esc(p.name)}</a></h3><div><strong>${fmt(p.price)}</strong><a href="${href(p)}">View product <span aria-hidden="true">›</span></a></div></div></article>`).join("");
   if (id && id !== "checkout" && id !== "resume") {
     const p = darkProduct(id);
     main.innerHTML = p ? `<section class="ad-detail"><a class="ad-back" href="#/after-dark">← After Dark collection</a><div class="ad-detail-grid"><div class="ad-portrait">${film(p, esc)}</div><div class="ad-detail-info"><span class="ad-label">${esc(p.tag || "After Dark")}</span><h1>${esc(p.name)}</h1>${badges(p, esc)}<div class="shop-live" data-live-note="product" hidden></div><strong>${fmt(p.price)}</strong><p>${esc(p.detail)}</p>${p.spec ? '<p>' + esc(p.spec) + '</p>' : ''}<button class="ad-solid" data-add="${esc(p.id)}" ${p.available ? "" : "disabled"}>${p.available ? "Add to bag" : "Currently unavailable"}</button></div></div></section>` : '<div class="ad-loading">This product is unavailable. <a href="#/after-dark">Explore the collection</a></div>';

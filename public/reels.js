@@ -1,9 +1,11 @@
 import { icon } from "./icons.js";
 
 export function watchShop(settings, products, esc) {
+  const seen = new Set();
   const cards = (settings.reels || []).map((reel) => {
     const p = products.find((item) => item.id === reel.productId && item.active !== false);
-    if (!p) return "";
+    if (!p || seen.has(p.id)) return "";
+    seen.add(p.id);
     return `<article class="shop-reel">
       <video muted playsinline loop controls preload="none" poster="${esc(reel.poster)}" data-film="${esc(reel.video)}" aria-label="${esc(p.name)} product film"></video>
       <a href="#/product/${esc(p.id)}" class="shop-reel-product">
