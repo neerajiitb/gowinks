@@ -89,8 +89,11 @@ function toast(msg) {
 }
 const link = (route, text, cls = "") =>
   `<a class="${cls}" href="#${esc(route)}">${text}</a>`;
-const brandImages = '<img class="gw-sigil" src="/monogram.svg" alt=""><img class="gw-wordmark" src="/wordmark.svg" alt="GO WINKS">';
-const brand = () => link("/", brandImages, "gw-brand");
+const brandImages = (header = false) =>
+  '<img class="gw-sigil" src="/monogram.svg" alt="">' + (header
+    ? '<img class="gw-wordmark" src="/header-wordmark.svg" alt="GOWINKS">'
+    : '<img class="gw-wordmark" src="/wordmark.svg" alt="GO WINKS">');
+const brand = (header = false) => link("/", brandImages(header), "gw-brand");
 const hash = () => location.hash.slice(1).replace(/^\/$/, "/experiences") || "/experiences",
   goto = (r) => {
     close();
@@ -129,13 +132,13 @@ function header() {
   const page = hash().split("?")[0].split("/")[1];
   document.body.classList.toggle("directory-mode", experiencePages.includes(page) || page === "connect");
   if (inDark()) {
-    $("#header").innerHTML = moduleNav(page) + `<nav class="ad-bar" aria-label="After Dark navigation"><a class="ad-brand" href="#/after-dark">${brandImages}</a><a class="ad-normal" href="${hash().includes("/experiences") ? "#/experiences" : "#/shop"}">☀ Normal mode</a>${darkToken() ? '<button data-act="bag">Bag (' + n + ')</button>' : ''}</nav>`;
+    $("#header").innerHTML = moduleNav(page) + `<nav class="ad-bar" aria-label="After Dark navigation"><a class="ad-brand" href="#/after-dark">${brandImages(true)}</a><a class="ad-normal" href="${hash().includes("/experiences") ? "#/experiences" : "#/shop"}">☀ Normal mode</a>${darkToken() ? '<button data-act="bag">Bag (' + n + ')</button>' : ''}</nav>`;
     return;
   }
   const menu = (label, route, items, img) =>
     `<div class="nav-group">${link(route, esc(label), "nav-parent")}<div class="nav-panel"><div><strong>${esc(label)}</strong>${items}${link(route, "Shop all", "panel-all")}</div><img src="${esc(img)}" alt=""></div></div>`;
   $("#header").innerHTML =
-    '<div class="destination-bar">' + moduleNav(page) + `<a class="ad-entry" href="${experiencePages.includes(page) ? "#/after-dark/experiences" : "#/after-dark"}">☾ After Dark <span>18+</span></a></div><div class="shop-mast">${brand()}<div class="directory-tools"><a href="#/plans">Date concierge</a><button data-act="account" aria-label="My account">${icon("user")}</button></div><div class="quick-search"><form id="mast-search"><button aria-label="Submit search">${icon("search")}</button><input type="search" id="mast-query" placeholder="Search for chocolates, gifts..." aria-label="Search the boutique" autocomplete="off"></form><div class="suggestions" id="mast-results" hidden></div></div><div class="shop-tools">${toolButton("recent", "Recently viewed", "clock")}${toolButton("orders", "My orders", "order")}${toolButton("gift", "Gifting guide", "gift")}${toolButton("wishlist", "Wishlist", "heart")}${toolButton("bag", "Cart", "bag", badge)}${toolButton("account", "Profile", "user")}${toolButton("menu", "More", "more")}</div><div class="phone-actions">${toolButton("search", "Search", "search")}${toolButton("wishlist", "Wishlist", "heart")}</div></div>
+    '<div class="destination-bar">' + moduleNav(page) + `<a class="ad-entry" aria-label="18+ — Enter After Dark" href="${experiencePages.includes(page) ? "#/after-dark/experiences" : "#/after-dark"}">18+</a></div><div class="shop-mast">${brand(true)}<div class="directory-tools"><a href="#/plans">Date concierge</a><button data-act="account" aria-label="My account">${icon("user")}</button></div><div class="quick-search"><form id="mast-search"><button aria-label="Submit search">${icon("search")}</button><input type="search" id="mast-query" placeholder="Search for chocolates, gifts..." aria-label="Search the boutique" autocomplete="off"></form><div class="suggestions" id="mast-results" hidden></div></div><div class="shop-tools">${toolButton("recent", "Recently viewed", "clock")}${toolButton("orders", "My orders", "order")}${toolButton("gift", "Gifting guide", "gift")}${toolButton("wishlist", "Wishlist", "heart")}${toolButton("bag", "Cart", "bag", badge)}${toolButton("account", "Profile", "user")}${toolButton("menu", "More", "more")}</div><div class="phone-actions">${toolButton("search", "Search", "search")}${toolButton("wishlist", "Wishlist", "heart")}</div></div>
  <nav class="shop-nav" aria-label="Shop categories"><div class="nav-in"><a class="nav-monogram" href="#/" aria-label="Go Winks home"><img src="/monogram.svg" alt=""></a>${menu(
    "All Products",
    "/shop",

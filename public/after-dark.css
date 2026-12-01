@@ -1,6 +1,4 @@
 /* A separate, age-confirmed edition of the boutique. */
-.ad-entry{display:flex;align-items:center;justify-content:center;gap:.65em;min-height:34px;background:#271025;color:#ffe2cb!important;font-size:13px;font-weight:700;letter-spacing:.04em;text-decoration:none}
-.ad-entry span{font-size:10px;border:1px solid #b78898;border-radius:20px;padding:1px 6px}
 body.ad-mode{background:#170c16;color:#f9e2d9;padding-bottom:0}
 .ad-mode #header{position:sticky!important;top:0!important;transform:none!important;z-index:20;background:#1d101c;border-bottom:1px solid #51323f}
 .ad-mode #mobile-dock,.ad-mode #footer{display:none!important}
