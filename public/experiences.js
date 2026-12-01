@@ -1,3 +1,4 @@
+import { feedMarkup } from "./vertical-feed.js";
 import { listingTile, featuredSequence, uniqueListings, syncTileFilms } from "./listing-tiles.js";
 import { icon } from "./icons.js";
 
@@ -48,12 +49,12 @@ export function mountExperiences(main, listings, id, { esc, fmt, night=false, se
       window.history.replaceState(null, "", root+"/experiences" + (query.size ? "?" + query : ""));
     }
     main.querySelector(".xp-count").textContent = visible.length + (visible.length === 1 ? " listing" : " listings");
-    main.querySelector(".xp-grid").innerHTML = featuredSequence(visible).map(item => listingTile({
+    main.querySelector(".xp-grid").innerHTML = feedMarkup(featuredSequence(visible), item => listingTile({
       item, href:root+"/experiences/"+encodeURIComponent(item.id), esc, video:item.video,
       label:[singular[listingKind(item)],item.city].filter(Boolean).join(" · "),
       detail:[item.vibe,item.duration,item.preview?"Preview":""].filter(Boolean).join(" · "),
       amount:item.kind==="activity" && !item.preview ? fmt(item.price)+" for two" : "",
-    })).join("") ||
+    }), syncTileFilms) ||
       '<div class="xp-empty"><h2>No matches</h2><p>Try a different city, mood, or listing type.</p></div>';
     syncTileFilms();
   }

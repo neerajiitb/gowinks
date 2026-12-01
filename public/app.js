@@ -1,3 +1,4 @@
+import { feedMarkup } from "./vertical-feed.js";
 import { plansPage, planOrderInfo } from "./memberships.js";
 import { mountConnect, stopConnect } from "./connect.js";
 import { badges, syncActivity } from "./shop-activity.js";
@@ -88,7 +89,7 @@ function toast(msg) {
 }
 const link = (route, text, cls = "") =>
   `<a class="${cls}" href="#${esc(route)}">${text}</a>`;
-const brandImages = '<img class="gw-sigil" src="/monogram.svg" alt=""><img class="gw-wordmark" src="/wordmark.svg" alt="Go Winks">';
+const brandImages = '<img class="gw-sigil" src="/monogram.svg" alt=""><img class="gw-wordmark" src="/wordmark.svg" alt="GO WINKS">';
 const brand = () => link("/", brandImages, "gw-brand");
 const hash = () => location.hash.slice(1).replace(/^\/$/, "/experiences") || "/experiences",
   goto = (r) => {
@@ -246,7 +247,7 @@ function recommendations() {
     )
     .join(
       "",
-    )}</div></div><div class="product-grid">${list.map(card).join("") || "<p>No matching products.</p>"}</div>`;
+    )}</div></div><div class="product-grid">${feedMarkup(list, card, syncTileFilms) || "<p>No matching products.</p>"}</div>`;
 }
 function home() {
   const s = state.settings,
@@ -436,7 +437,7 @@ function shop(route) {
     )
     .join(
       "",
-    )}</section></aside><div class="plp-products">${matches.map(card).join("") || empty("No matching products", "Try another collection or price range.")}</div></div></section>`;
+    )}</section></aside><div class="plp-products">${feedMarkup(matches, card, syncTileFilms) || empty("No matching products", "Try another collection or price range.")}</div></div></section>`;
 }
 const stepper = (id, n) =>
   `<div class="quantity"><button data-step="-1" data-id="${esc(id)}" aria-label="Decrease quantity">−</button><b>${n}</b><button data-step="1" data-id="${esc(id)}" aria-label="Increase quantity">+</button></div>`;
@@ -774,7 +775,7 @@ function render() {
   else if (page === "edit") {
     const e = editList().find((e) => e.id === route[2]);
     main.innerHTML = e
-      ? `<div class="inside">${crumbs(e.name)}${intro("", e.name)}<div class="product-grid">${uniqueListings(e.items.map(product)).map(card).join("")}</div></div>`
+      ? `<div class="inside">${crumbs(e.name)}${intro("", e.name)}<div class="product-grid">${feedMarkup(uniqueListings(e.items.map(product)), card, syncTileFilms)}</div></div>`
       : '<div class="inside">' +
         empty("Collection unavailable", "Discover the rest of the boutique.") +
         "</div>";
@@ -790,7 +791,7 @@ function render() {
       );
   } else if (page === "wishlist") {
     const saved = state.products.filter((p) => wishlist().includes(p.id));
-    main.innerHTML = `<div class="inside">${crumbs("Wishlist")}${intro("SAVED FOR LATER", "Your wishlist")}${saved.length ? '<div class="product-grid">' + uniqueListings(saved).map(card).join("") + "</div>" : empty("No saved favourites yet", "Tap the heart on a product to keep it here.")}</div>`;
+    main.innerHTML = `<div class="inside">${crumbs("Wishlist")}${intro("SAVED FOR LATER", "Your wishlist")}${saved.length ? '<div class="product-grid">' + feedMarkup(uniqueListings(saved), card, syncTileFilms) + "</div>" : empty("No saved favourites yet", "Tap the heart on a product to keep it here.")}</div>`;
   } else if (page === "account" || page === "checkout") {
     main.innerHTML = account();
     if (accountTab === "orders" && state.user) {
@@ -807,9 +808,7 @@ function render() {
     }
     if (page === "checkout") checkout();
   } else if (page === "gifting")
-    main.innerHTML = `<div class="inside">${crumbs("Gifting guide")}${intro("FOR SOMEONE SPECIAL", "The gifting guide", "Choose a gift for their favourite kind of evening.")}<div class="category-grid">${cats().map(catCard).join("")}</div><section class="cross-section">${head("CURATED GIFTS", "Made for <em>two</em>")}<div class="product-grid">${uniqueListings(state.products.filter((p) => p.category === "gifts"))
-      .map(card)
-      .join("")}</div></section></div>`;
+    main.innerHTML = `<div class="inside">${crumbs("Gifting guide")}${intro("FOR SOMEONE SPECIAL", "The gifting guide", "Choose a gift for their favourite kind of evening.")}<div class="category-grid">${cats().map(catCard).join("")}</div><section class="cross-section">${head("CURATED GIFTS", "Made for <em>two</em>")}<div class="product-grid">${feedMarkup(uniqueListings(state.products.filter((p) => p.category === "gifts")), card, syncTileFilms)}</div></section></div>`;
   else if (page === "offers")
     main.innerHTML = `<div class="inside">${crumbs("Offers")}${intro("THE BOUTIQUE", "Offers")}${s.coupon ? `<h3>${esc(s.discount)}% off your order</h3><p>Enter <b>${esc(s.coupon)}</b> in your bag.</p>` : "<p>There are no current promotions.</p>"}<p class="action-row">${link("/shop", "Shop the collection", "btn")}</p></div>`;
   else if (page === "info") {

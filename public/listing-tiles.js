@@ -1,3 +1,4 @@
+import { mountFeeds } from "./vertical-feed.js";
 import { icon } from "./icons.js";
 
 const keyPart = value => String(value || "").normalize("NFKC").toLowerCase()
@@ -53,6 +54,7 @@ function updatePlayback() {
     video.dataset.choice !== "pause" && (!motion.matches || video.dataset.choice === "play"));
 }
 export function syncTileFilms() {
+  mountFeeds();
   observer?.disconnect();
   mounted.forEach(v=>{if (!v.isConnected) v.pause();});
   mounted = [...document.querySelectorAll("#main video[data-tile-film]")];

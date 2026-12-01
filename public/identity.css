@@ -1,0 +1,47 @@
+/* A high-contrast serif with optical sizing for small labels and display capitals. */
+body { font-optical-sizing:auto; }
+:where(h1,h2,h3,h4,h5,h6,nav,header button,.nav-panel,.menu-link,.retail-tile span,.shop-tool,
+       .directory-tools,.ad-entry,.account-tabs,.wc-word,.category-grid,.product-categories,
+       .plp-side summary,.shop-reel-product strong,.rec-filter,.rec-scroll button,.tile-kicker) {
+  text-transform:uppercase;
+}
+:is(.date-copy,.garden-copy) h1 { overflow-wrap:break-word; }
+#header :is(.gw-brand,.ad-brand), .retail-credit .gw-brand { isolation:isolate; }
+#header .shop-mast .gw-brand {
+  width:auto;flex:none;gap:clamp(7px,1vw,16px);
+}
+#header .shop-mast .gw-wordmark { width:clamp(166px,16.5vw,256px);height:auto; }
+#header .shop-mast .gw-sigil { width:clamp(46px,4.2vw,66px);height:auto; }
+#header .ad-brand .gw-wordmark { width:clamp(118px,13vw,176px);height:auto; }
+#header .ad-brand .gw-sigil { width:clamp(32px,3.3vw,48px);height:auto; }
+.retail-credit .gw-wordmark { width:clamp(158px,16vw,200px); }
+.retail-credit .gw-sigil { width:38px;height:auto; }
+
+@keyframes brand-heartbeat {
+  0%, 28%, 100% { transform:scale(1);opacity:1;filter:drop-shadow(0 0 0 transparent); }
+  7% { transform:scale(1.032);opacity:.93;filter:drop-shadow(0 0 4px #caab7480); }
+  13% { transform:scale(1.006);opacity:1; }
+  20% { transform:scale(1.021);opacity:.96;filter:drop-shadow(0 0 3px #caab7459); }
+}
+@media (prefers-reduced-motion:no-preference) {
+  :is(.shop-mast,.ad-bar,.retail-credit) :is(.gw-brand,.ad-brand) {
+    transform-origin:center;
+    animation:brand-heartbeat 4.5s ease-in-out infinite;
+  }
+  :is(.shop-mast,.ad-bar,.retail-credit) :is(.gw-brand,.ad-brand):is(:hover,:focus-visible) {
+    animation-play-state:paused;
+  }
+}
+@media (max-width:969px) {
+  #header .shop-mast { min-height:62px;height:auto;padding:8px clamp(10px,3vw,20px);gap:8px; }
+  #header .shop-mast .gw-wordmark { width:clamp(152px,41vw,212px); }
+  #header .shop-mast .gw-sigil { width:clamp(38px,10vw,48px); }
+  .directory-mode .directory-tools { gap:8px;font-size:.82rem; }
+  .directory-tools a { max-width:10ch;line-height:1.2; }
+}
+@media (max-width:650px) {
+  #header .module-nav { width:100%; }
+  #header .module-nav a { flex:1 1 0;min-width:0;text-align:center;line-height:1.15;white-space:normal; }
+  #header .ad-bar { flex-wrap:wrap; }
+  #header .ad-bar .ad-normal, #header .ad-bar button { padding-inline:8px; }
+}

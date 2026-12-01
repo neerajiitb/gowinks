@@ -1,4 +1,4 @@
-/* A 2:3 portrait, generous caption, and the same mobile snap rail as After Dark. */
+/* Portrait tiles across all shopping and experience lists. */
 #main :is(.xp-grid,.product-grid,.plp-products):has(> .listing-tile) {
   display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,32px);
 }
@@ -33,12 +33,16 @@
 @media (max-width:850px) and (min-width:651px) {
   #main :is(.xp-grid,.product-grid,.plp-products):has(> .listing-tile) { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
-@media (max-width:650px) {
-  #main :is(.xp-grid,.product-grid,.plp-products):has(> .listing-tile) {
-    display:flex;min-width:0;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;
-    gap:14px;padding-bottom:14px;scrollbar-width:thin;scrollbar-color:#aa9066 transparent;
+@media (max-width:767px), (max-width:969px) and (pointer:coarse) {
+  #main :is(.xp-grid,.product-grid,.plp-products):has(> .listing-tile), #main .ad-grid {
+    display:grid;grid-template-columns:minmax(0,1fr);width:100%;min-width:0;
+    gap:24px;overflow:visible;scroll-snap-type:none;
   }
-  #main .listing-tile { flex:0 0 82%;scroll-snap-align:start; }
+  #main :is(.listing-tile,.ad-card) { width:100%;min-width:0;scroll-snap-align:none; }
+  .feed-more {
+    min-height:48px;justify-self:center;padding:8px 24px;color:inherit;
+    border:1px solid currentColor;border-radius:5px;
+  }
 }
 #main .tile-source {
   position:absolute;bottom:15px;left:12px;pointer-events:none;padding:4px 9px;border-radius:20px;
