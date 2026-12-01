@@ -87,12 +87,8 @@ function toast(msg) {
 }
 const link = (route, text, cls = "") =>
   `<a class="${cls}" href="#${esc(route)}">${text}</a>`;
-const brand = () =>
-  link(
-    "/",
-    '<img class="gw-sigil" src="/monogram.svg" alt=""><img class="gw-wordmark" src="/wordmark.svg" alt="Go Winks">',
-    "gw-brand",
-  );
+const brandImages = '<img class="gw-sigil" src="/monogram.svg" alt=""><img class="gw-wordmark" src="/wordmark.svg" alt="Go Winks">';
+const brand = () => link("/", brandImages, "gw-brand");
 const hash = () => location.hash.slice(1).replace(/^\/$/, "/experiences") || "/experiences",
   goto = (r) => {
     close();
@@ -131,7 +127,7 @@ function header() {
   const page = hash().split("?")[0].split("/")[1];
   document.body.classList.toggle("directory-mode", experiencePages.includes(page) || page === "connect");
   if (inDark()) {
-    $("#header").innerHTML = moduleNav(page) + `<nav class="ad-bar" aria-label="After Dark navigation"><a class="ad-brand" href="#/after-dark"><img src="/monogram.svg" alt="">Go Winks</a><a class="ad-normal" href="${hash().includes("/experiences") ? "#/experiences" : "#/shop"}">☀ Normal mode</a>${darkToken() ? '<button data-act="bag">Bag (' + n + ')</button>' : ''}</nav>`;
+    $("#header").innerHTML = moduleNav(page) + `<nav class="ad-bar" aria-label="After Dark navigation"><a class="ad-brand" href="#/after-dark">${brandImages}</a><a class="ad-normal" href="${hash().includes("/experiences") ? "#/experiences" : "#/shop"}">☀ Normal mode</a>${darkToken() ? '<button data-act="bag">Bag (' + n + ')</button>' : ''}</nav>`;
     return;
   }
   const menu = (label, route, items, img) =>
