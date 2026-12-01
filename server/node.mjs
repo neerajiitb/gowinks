@@ -80,7 +80,7 @@ export const server = createServer(async (req, res) => {
     let length = 0;
     for await (const c of req) {
       length += c.length;
-      if (length > 100000) {
+      if (length > (p === "/api/manage/media" ? 490000 : 100000)) {
         res.writeHead(413).end();
         return;
       }

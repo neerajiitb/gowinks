@@ -10,6 +10,7 @@ function setup(){
   const c=(p,id,b)=>call("connect/"+p,id,b);
   const fresh={title:"Evening coffee",category:"friends",venue:"Cafe",city:"Mumbai",address:"Test street",host:"Host",
     start:new Date(Date.now()+86400000).toISOString(),end:new Date(Date.now()+90000000).toISOString(),description:"Social coffee",rules:"",capacity:3,price:0,status:"published",image:"/images/hero.webp"};
+  env.DB.native.prepare("INSERT OR IGNORE INTO config VALUES('store',?)").run(JSON.stringify({connectLive:true}));
   env.DB.native.prepare("INSERT INTO staff VALUES(?,?)").run("a","event_manager");
   env.DB.native.prepare("INSERT INTO staff VALUES(?,?)").run("b","event_manager");
   return {env,c,call,fresh};

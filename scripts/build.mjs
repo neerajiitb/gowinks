@@ -60,6 +60,7 @@ const catalog = (await readFile("public/catalog.js", "utf8")).replaceAll(
     .replace(/^import .* from "\.\/after-dark\.mjs";/m, "")
     .replace(/^import .* from "\.\/shop-activity\.mjs";/m, "")
     .replace(/^import .* from "\.\/connect\.mjs";/m, "")
+    .replace(/^import .* from "\.\/(couples-products|ncr-dates|honeymoon|concierge)\.mjs";/gm, "")
     .replace("export async function api", "async function api");
 const assetHelper = (await readFile("server/asset.mjs", "utf8")).replace(
   "export function assetResponse",
@@ -67,7 +68,15 @@ const assetHelper = (await readFile("server/asset.mjs", "utf8")).replace(
 );
 const darkHelper = (await readFile("server/after-dark.mjs", "utf8")).replace(/^export /gm, "");
 const connectSource = (await readFile("server/connect.mjs","utf8")).replace(/^export /gm,"");
-const worker =
+const additions = [];
+for (const [file, names] of [
+  ["couples-products", ["couplesProducts","honeymoonExtras"]], ["ncr-dates",["ncrDates"]], ["honeymoon",["honeymoonDates"]],
+  ["concierge", ["defaultPlans","validatePlans","membershipBrief","endOfTerm"]]
+]) {
+  const source = (await readFile("server/"+file+".mjs","utf8")).replace(/^export /gm,"");
+  additions.push("const {"+names+"}=(()=>{"+source+"\nreturn {"+names+"};})();\n");
+}
+const worker = additions.join("") +
   "const connectApi=(()=>{" + connectSource + "\nreturn connectApi;})();\n" +
   (await readFile("server/shop-activity.mjs", "utf8")).replace(/^export /gm, "") + "\n" +
   darkHelper + "\n" +

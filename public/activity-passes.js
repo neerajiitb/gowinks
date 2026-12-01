@@ -8,7 +8,7 @@ const signedIn = (ctx) => {
 export function activityCheckout(ctx, id, gifting) {
   const { state, main, esc, fmt, field, api, launchPayment } = ctx;
   const item = state.experiences?.find((p) => p.id === id);
-  if (!item || item.kind !== "activity" || item.preview || !item.available) {
+  if (!item || item.kind !== "activity" || item.preview || !item.available || (gifting && item.afterDark)) {
     main.innerHTML =
       '<section class="inside"><h1>Activity unavailable</h1><p>This activity is currently unavailable to buy.</p><a class="text-link" href="#/experiences">Explore experiences</a></section>';
     return;
@@ -21,7 +21,7 @@ export function activityCheckout(ctx, id, gifting) {
     ${field("whatsapp", "WhatsApp number with country code (optional)", "", 'type=tel placeholder="+91…" pattern="\\+[1-9][0-9]{7,14}"')}
     <label>Gift message (optional)<textarea name="message" maxlength="240"></textarea></label></fieldset>`
     : "";
-  main.innerHTML = `<section class="inside"><a class="text-link" href="#/experiences/${esc(item.id)}">Back to activity</a>
+  main.innerHTML = `<section class="inside"><a class="text-link" href="#/${item.afterDark ? "after-dark/" : ""}experiences/${esc(item.id)}">Back to activity</a>
     <div class="intro"><h1>${gifting ? "Gift an activity" : "Buy an activity pass"}</h1></div>
     <form class="stack account-box" id="activity-payment"><div class="activity-pass-summary"><img src="${esc(item.image)}" alt=""><div><h2>${esc(item.name)}</h2><p>${esc([item.city, item.duration].filter(Boolean).join(" · "))}</p><strong>${fmt(item.price)} · One pass</strong></div></div>
     ${field("name", gifting ? "Your name (shown on the gift)" : "Name on your pass", state.user.name, "required maxlength=85 autocomplete=name")}

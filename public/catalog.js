@@ -27,6 +27,7 @@ export const categories = [
     image: "/images/rituals.webp",
     detail: "A considered collection for moments of connection.",
   },
+  { id:"clothes", name:"Couples’ Clothing", short:"Clothing", image:"/images/couples/robes.webp", detail:"Matching pieces for time together." },
 ];
 export const products = [
   {
@@ -165,6 +166,9 @@ export const experiences = [
 }));
 
 export const settings = {
+  experienceTitle:"A city made", experienceAccent:"for two.", experienceCover:"/images/ncr/cover.webp",
+  experienceIntro:"Discover intimate dinners, quiet escapes and dates worth sharing across Delhi NCR.",
+  connectLive:false,
   reels: ["noir-chocolate", "evening-duet", "velvet-flame", "afterglow-oil", "rose-cacao", "slow-sunday"].map((productId) => ({
     productId,
     video: `/images/reels/${productId}.mp4`,

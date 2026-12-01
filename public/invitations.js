@@ -1,13 +1,16 @@
 // Personal invitation URLs keep their access key in the fragment, including on WhatsApp previews.
-const invitePath = token => "#/invite/" + encodeURIComponent(token);
-const listingPath = id => "#/experiences/" + encodeURIComponent(id);
+
+
 const statusLabels = { pending: "Awaiting reply", accepted: "Accepted", declined: "Declined", withdrawn: "Withdrawn" };
 
-export function renderInvitations({ main, route, state, esc, api, signIn }) {
+export function renderInvitations({ main, route, state, esc, api, signIn, night=false }) {
+  const root=night ? "#/after-dark" : "#";
+  const invitePath=(token,adult=night)=>(adult?"#/after-dark":"#")+"/invite/"+encodeURIComponent(token);
+  const listingPath=id=>root+"/experiences/"+encodeURIComponent(id);
   main.innerHTML = '<section class="inside invite-page"><div class="invite-wrap"></div></section>';
   const panel = main.querySelector(".invite-wrap");
-  const back = '<a class="text-link" href="#/experiences">GoWinks Experience</a>';
-  const history = '<a class="text-link" href="#/invites">My invitations</a>';
+  const back = '<a class="text-link" href="'+root+'/experiences">Winks Experience</a>';
+  const history = '<a class="text-link" href="'+root+'/invites">My invitations</a>';
   const feedback = '<p class="feedback" role="status" aria-live="polite"></p>';
   const show = html => { if (panel.isConnected) panel.innerHTML = html; };
   const loading = heading => show(back + '<h1>' + heading + '</h1><p role="status">Loading…</p>');
@@ -35,7 +38,7 @@ export function renderInvitations({ main, route, state, esc, api, signIn }) {
   function share(record, phone = "") {
     const page = new URL(location.href);
     page.search = "";
-    page.hash = invitePath(record.token);
+    page.hash = invitePath(record.token,record.afterDark);
     const text = record.senderName + " invited you to " + record.listingName + " on GoWinks Experience. View your invitation: " + page.href;
     show(back + '<h1>Share your invitation</h1><p>Send the private link to ' + esc(record.recipientName) +
       '. They can sign in, unlock it with their WhatsApp number and reply.</p><div class="invite-postcard"><small>FOR ' +
@@ -92,7 +95,7 @@ export function renderInvitations({ main, route, state, esc, api, signIn }) {
       const section = (direction, label, empty) => {
         const list = items.filter(r => r.direction === direction);
         return '<section class="invite-history"><h2>' + label + '</h2>' + (list.length ? list.map(r =>
-          '<a href="' + invitePath(r.token) + '"><div><strong>' + esc(r.listingName) + '</strong><small>' +
+          '<a href="' + invitePath(r.token,r.afterDark) + '"><div><strong>' + esc(r.listingName) + '</strong><small>' +
           (direction === "sent" ? 'To ' + esc(r.recipientName) : 'From ' + esc(r.senderName)) +
           '</small></div><span>' + esc(statusLabels[r.status]) + '</span></a>').join("") : '<p>' + empty + '</p>') + '</section>';
       };
@@ -110,7 +113,7 @@ export function renderInvitations({ main, route, state, esc, api, signIn }) {
     show(back + '<h1>Invite someone</h1><p>Plan ' + esc(p.name) + ' together. You choose when to share the invitation.</p><form class="stack invite-form">' +
       '<label>Your name<input name="senderName" value="' + esc(state.user.name || "") + '" required maxlength="80" autocomplete="name"></label>' +
       '<label>Their name<input name="recipientName" required maxlength="80"></label><label>Their WhatsApp number<input type="tel" name="phone" placeholder="+91 98765 43210" required maxlength="24"></label>' +
-      '<label>Your message <small>(optional)</small><textarea name="message" maxlength="500" rows="3" placeholder="Fancy making a day of it?"></textarea></label>' + feedback + '<button class="btn">Create invitation</button></form>');
+      '<label>Your message <small>(optional)</small><textarea name="message" maxlength="500" rows="3" >I’d love to get to know you better and try this together. Would you like to join me? It’s entirely up to you.</textarea></label>' + feedback + '<button class="btn">Create invitation</button></form>');
     onSubmit(async data => {
       const record = await api("/api/invitations", {...data, requestId, listingId:p.id});
       const digits = data.phone.replace(/[^\d+]/g, "");

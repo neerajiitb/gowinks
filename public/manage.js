@@ -1,3 +1,4 @@
+import { photoUpload } from "./photo-upload.js";
 import { manageExperiences } from "./manage-experiences.js";
 export async function manage(ctx) {
   const {
@@ -24,7 +25,7 @@ export async function manage(ctx) {
     main.innerHTML = `<section class="inside">${crumbs("Store management")}${intro("STORE TEAM", "Store management", u ? "This account does not have a store team role. Share your account ID with the store administrator to request access." : "Sign in with a store team account to manage Go Winks.")}${u ? '<a class="btn" href="#/account">View my profile</a>' : '<button class="btn" data-act="login">Sign in</button>'}</section>`;
     return;
   }
-  main.innerHTML = `<div class="inside admin">${crumbs("Store management")}${intro("STORE TEAM", "Store management")}<div class="account-tabs">${["products", "experiences", "storefront", "activity", "collections", "edits", "campaigns", "reels", "orders", "messages", ...(u.role === "admin" ? ["team"] : [])].map((k) => `<button data-tab="${k}" class="${k === tab ? "current" : ""}">${k[0].toUpperCase() + k.slice(1)}</button>`).join("")}</div>${state.hosted && u.role === "admin" ? '<p style="margin-bottom:20px"><a href="/go-winks-source.zip" download class="text-link">Download project source</a></p>' : ""}<p><a class="text-link" href="#/connect/studio">Winks Connect event studio</a></p><div id="manage-area">Loading store data…</div></div>`;
+  main.innerHTML = `<div class="inside admin">${crumbs("Store management")}${intro("STORE TEAM", "Store management")}<div class="account-tabs">${["products", "experiences", "portal", "storefront", "activity", "collections", "edits", "campaigns", "reels", "orders", "messages", ...(u.role === "admin" ? ["team"] : [])].map((k) => `<button data-tab="${k}" class="${k === tab ? "current" : ""}">${k[0].toUpperCase() + k.slice(1)}</button>`).join("")}</div>${state.hosted && u.role === "admin" ? '<p style="margin-bottom:20px"><a href="/go-winks-source.zip" download class="text-link">Download project source</a></p>' : ""}<p><a class="text-link" href="#/connect/studio">Winks Connect event studio</a></p><div id="manage-area">Loading store data…</div></div>`;
   main
     .querySelectorAll("[data-tab]")
     .forEach((e) => (e.onclick = () => setTab(e.dataset.tab)));
@@ -72,6 +73,8 @@ export async function manage(ctx) {
         `<div class="form-grid">${field("name", "Product name", p.name, "required maxlength=100")}${selectCat("category", p.category)}${field("price", "Price (₹)", p.price, 'required type="number" min="1" max="1000000"')}${field("stock", "Total units stocked", p.stock, 'required type="number" min="0" max="100000"')}${field("tag", "Product label", p.tag)}<label class="check-row"><input type="checkbox" name="favourite" ${p.favourite ? "checked" : ""}>Go Winks editorial favourite</label>${field("image", "Image URL", p.image, "required")}<label>Shopping mode<select name="afterDark"><option value="false">Normal boutique</option><option value="true" ${p.afterDark ? "selected" : ""}>After Dark · 18+</option></select></label>${field("video", "After Dark reel URL (optional)", p.video || "")}${textarea("detail", "Description", p.detail)}${textarea("spec", "Size, ingredients or care", p.spec)}<label>Availability<select name="active"><option value="true">Visible</option><option value="false" ${p.active === false ? "selected" : ""}>Hidden</option></select></label></div>`,
       ),
     );
+    const pf=document.querySelector("#dialog [data-editor]");
+    photoUpload(pf,"image",api,()=>pf.elements.afterDark.value==="true" ? "night" : "day");
     submit(document.querySelector("#dialog"), (v) =>
       api("/api/manage/product", {
         ...v,
@@ -83,7 +86,7 @@ export async function manage(ctx) {
     );
   }
   if (tab === "experiences") {
-    manageExperiences({ area, open, field, textarea, form, submit, api, esc }, data.experiences);
+    manageExperiences({ filterEditorList, area, open, field, textarea, form, submit, api, esc }, data.experiences);
     return;
   }
   if (tab === "products") {
@@ -95,6 +98,7 @@ export async function manage(ctx) {
             `<div class="admin-item"><img src="${esc(p.afterDark ? "/monogram.svg" : p.image)}" alt=""><div><strong>${esc(p.name)}</strong><div class="minor">${p.afterDark ? "After Dark · " : ""}${fmt(p.price)} · ${p.available} available · ${p.active ? "Visible" : "Hidden"}</div></div><button class="text-link" data-edit="${esc(p.id)}">Edit</button></div>`,
         )
         .join("");
+    filterEditorList(area);
     area.querySelector("#add-product").onclick = () =>
       productForm({ price: 790, stock: 0, image: cats[0].image, active: true });
     area
@@ -104,6 +108,22 @@ export async function manage(ctx) {
           (e.onclick = () =>
             productForm(data.products.find((p) => p.id === e.dataset.edit))),
       );
+    return;
+  }
+  if (tab === "portal") {
+    area.innerHTML=form('<h3>Winks Experience homepage</h3>'+
+      field("experienceTitle","Heading",s.experienceTitle,"required maxlength=65")+
+      field("experienceAccent","Script accent",s.experienceAccent,"required maxlength=50")+
+      textarea("experienceIntro","Introduction",s.experienceIntro,"required maxlength=240")+
+      field("experienceCover","Cover photo",s.experienceCover,"required")+
+      '<h3>Winks Connect</h3>'+field("connectMessage","Coming soon message",s.connectMessage,"required maxlength=200")+
+      '<label><input type="checkbox" name="connectLive" '+(s.connectLive?"checked":"")+'> Open Connect to visitors</label>'+
+      '<h3>Date concierge plans</h3>'+s.plans.map(p=>`<fieldset><legend>${esc(p.name)}</legend><div class="form-grid">${field(p.id+"Price","Price (₹)",p.price,'type=number min=1 max=1000000 required')}${field(p.id+"Dates","Planned dates",p.dates,'type=number min=1 max=100 required')}${field(p.id+"Surprises","Occasion surprises",p.surprises,'type=number min=0 max=3 required')}<label><input type="checkbox" name="${p.id}Active" ${p.active?"checked":""}> Available</label></div></fieldset>`).join(""));
+    photoUpload(area.querySelector("form"),"experienceCover",api,()=>"day");
+    submit(area,v=>api("/api/manage/settings",{
+      experienceCover:v.experienceCover,experienceTitle:v.experienceTitle,experienceAccent:v.experienceAccent,experienceIntro:v.experienceIntro,
+      connectMessage:v.connectMessage,connectLive:v.connectLive==="on",plans:s.plans.map(p=>({...p,price:Number(v[p.id+"Price"]),dates:Number(v[p.id+"Dates"]),surprises:Number(v[p.id+"Surprises"]),active:v[p.id+"Active"]==="on"}))
+    }));
     return;
   }
   if (tab === "activity") {
@@ -270,10 +290,14 @@ export async function manage(ctx) {
       ? data.orders
           .map(
             (o) =>
-              `<div>${orderCard(o)}<div class="minor">${esc(o.address.name)} · ${esc(o.email)} · ${esc(o.address.phone)}<br>${esc([o.address.address, o.address.city, o.address.state, o.address.pin].filter(Boolean).join(", "))}</div>${o.fulfillment === "activity" && o.status === "Paid" && (!o.gift || o.gift.claimedBy) ? `<button class="btn ghost" data-redeem="${esc(o.id)}">Redeem activity pass</button>` : ""}${!["activity","event"].includes(o.fulfillment) && (o.status === "Paid" || o.shipment) ? `<button class="btn ghost" data-ship="${esc(o.id)}" data-action="${o.shipment ? "track" : "book"}">${o.shipment ? "Refresh tracking" : "Book Shiprocket shipment"}</button>` : ""}</div>`,
+              `<div>${orderCard(o)}<div class="minor">${esc(o.address.name)} · ${esc(o.email)} · ${esc(o.address.phone)}<br>${esc([o.address.address, o.address.city, o.address.state, o.address.pin].filter(Boolean).join(", "))}</div>${o.fulfillment === "activity" && o.status === "Paid" && (!o.gift || o.gift.claimedBy) ? `<button class="btn ghost" data-redeem="${esc(o.id)}">Redeem activity pass</button>` : ""}${o.membership && o.status==="Paid" && Date.parse(o.membership.ends)>Date.now() ? `<button class="btn ghost" data-plan-date="${esc(o.id)}">Plan a date or surprise</button>` : ""}${!["membership","activity","event"].includes(o.fulfillment) && (o.status === "Paid" || o.shipment) ? `<button class="btn ghost" data-ship="${esc(o.id)}" data-action="${o.shipment ? "track" : "book"}">${o.shipment ? "Refresh tracking" : "Book Shiprocket shipment"}</button>` : ""}</div>`,
           )
           .join("")
       : "<p>No orders yet. Paid orders can be booked with Shiprocket here.</p>";
+    area.querySelectorAll("[data-plan-date]").forEach(btn=>{btn.onclick=()=>{
+      open("Plan a membership date",form('<label>Slot<select name="type"><option value="date">Planned date</option><option value="surprise">Occasion surprise</option></select></label>'+field("day","Date","","type=date required")+field("name","Venue or arrangement","","required maxlength=160")));
+      submit(document.querySelector("#dialog"),v=>api("/api/manage/plan-date",{...v,id:btn.dataset.planDate}));
+    };});
     area.querySelectorAll("[data-redeem]").forEach(el => {
       el.onclick = async () => {
         if (!window.confirm("Mark this activity pass as used?")) return;
@@ -333,4 +357,11 @@ export async function manage(ctx) {
         .join("");
     submit(area, (v) => api("/api/manage/staff", v));
   }
+}
+
+export function filterEditorList(area) {
+  const input=document.createElement("input");
+  input.type="search"; input.placeholder="Find a listing by name or area"; input.setAttribute("aria-label",input.placeholder);
+  area.querySelector(".between")?.after(input);
+  input.oninput=()=>{const q=input.value.trim().toLowerCase(); for(const row of area.querySelectorAll(".admin-item")) row.hidden=!row.textContent.toLowerCase().includes(q);};
 }

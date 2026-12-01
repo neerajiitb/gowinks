@@ -21,7 +21,7 @@ test("After Dark gates the catalogue, media and checkout and revokes access on e
     assert.deepEqual(await (await request("after-dark/access", { confirmed })).json(), { active: false });
   const token = await grant();
   const { products } = await (await catalog(token)).json();
-  assert.equal(products.length, 3);
+  assert.equal(products.length, 9);
   const item = products[0];
   const store = await (await request("store")).text();
   assert.ok(!store.includes(item.name) && !store.includes("/images/after-dark/"));

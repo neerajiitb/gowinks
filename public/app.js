@@ -1,7 +1,8 @@
+import { plansPage, planOrderInfo } from "./memberships.js";
 import { mountConnect, stopConnect } from "./connect.js";
 import { badges, syncActivity } from "./shop-activity.js";
 import { createShopMotion } from "./motion.js";
-import { darkToken, darkProduct, mountDark, inDark, leaveDark, stopDarkFilms } from "./after-dark.js";
+import { darkToken, darkProduct, darkDate, mountDark, inDark, leaveDark, stopDarkFilms } from "./after-dark.js";
 import { mountExperiences } from "./experiences.js";
 import { activityCheckout, activityGift, ownedPassInfo, receivedPassCard } from "./activity-passes.js";
 import { watchShop, mountReels } from "./reels.js";
@@ -36,6 +37,7 @@ let state = {
     paymentsReady: false,
   },
   bag = read("bag", {}),
+  passBag = read("passes", []),
   guestWishlist = read("wishlist", []),
   coupon = read("coupon", ""),
   giftNote = read("note", ""),
@@ -49,7 +51,9 @@ const cats = () => state.settings.categories,
   product = (id) => state.products.find((p) => p.id === id) || (inDark() && darkProduct(id)),
   category = (id) => cats().find((c) => c.id === id),
   wishlist = () => (state.user ? state.user.wishlist || [] : guestWishlist),
-  bagCount = () =>
+  findDate = id => state.experiences?.find(p => p.id === id) || (inDark() && darkDate(id)),
+  savedActivities = () => passBag.map(findDate).filter(Boolean),
+  bagCount = () => savedActivities().length +
     Object.entries(bag).reduce((n, [id, q]) => n + (product(id) ? q : 0), 0);
 export async function api(url, data, access = inDark() ? darkToken() : "") {
   const res = await fetch(url, {
@@ -89,7 +93,7 @@ const brand = () =>
     '<img class="gw-sigil" src="/monogram.svg" alt=""><img class="gw-wordmark" src="/wordmark.svg" alt="Go Winks">',
     "gw-brand",
   );
-const hash = () => location.hash.slice(1) || "/",
+const hash = () => location.hash.slice(1).replace(/^\/$/, "/experiences") || "/experiences",
   goto = (r) => {
     close();
     if (hash() === r) render();
@@ -104,13 +108,13 @@ const groupLinks = (c) =>
     .slice(0, 5)
     .map((p) => link("/product/" + p.id, esc(p.name)))
     .join("");
-const experiencePages = ["experiences", "invite", "invites", "activity-gift", "activity-checkout"];
+const experiencePages = ["experiences", "invite", "invites", "plans", "activity-gift", "activity-checkout"];
 function moduleNav(page) {
-  const current = experiencePages.includes(page) ? "experiences" :
+  const current = experiencePages.includes(page) || (page === "after-dark" && /experiences|invite|activity-checkout/.test(hash())) ? "experiences" :
     ["manage", "account"].includes(page) ? null : page === "connect" ? "connect" : "shop";
   const destinations = [
-    ["shop", "/", "Shop", "gift"],
-    ["experiences", "/experiences", "Experiences", "spark"],
+    ["experiences", inDark() ? "/after-dark/experiences" : "/experiences", "Winks Experience", "spark"],
+    ["shop", inDark() ? "/after-dark" : "/shop", "Winks Products", "gift"],
     ["connect", "/connect", "Winks Connect", "heart"],
   ];
   return '<nav class="module-nav" aria-label="Go Winks destinations">' +
@@ -125,14 +129,15 @@ function header() {
   document.body.classList.toggle("ad-mode", inDark());
   document.querySelector('meta[name="theme-color"]').content = inDark() ? "#35104b" : "#5d385a";
   const page = hash().split("?")[0].split("/")[1];
+  document.body.classList.toggle("directory-mode", experiencePages.includes(page) || page === "connect");
   if (inDark()) {
-    $("#header").innerHTML = moduleNav(page) + `<nav class="ad-bar" aria-label="After Dark navigation"><a class="ad-brand" href="#/after-dark"><img src="/monogram.svg" alt="">Go Winks</a><a class="ad-normal" href="#/">☀ Normal mode</a>${darkToken() ? '<button data-act="bag">Bag (' + n + ')</button>' : ''}</nav>`;
+    $("#header").innerHTML = moduleNav(page) + `<nav class="ad-bar" aria-label="After Dark navigation"><a class="ad-brand" href="#/after-dark"><img src="/monogram.svg" alt="">Go Winks</a><a class="ad-normal" href="${hash().includes("/experiences") ? "#/experiences" : "#/shop"}">☀ Normal mode</a>${darkToken() ? '<button data-act="bag">Bag (' + n + ')</button>' : ''}</nav>`;
     return;
   }
   const menu = (label, route, items, img) =>
     `<div class="nav-group">${link(route, esc(label), "nav-parent")}<div class="nav-panel"><div><strong>${esc(label)}</strong>${items}${link(route, "Shop all", "panel-all")}</div><img src="${esc(img)}" alt=""></div></div>`;
   $("#header").innerHTML =
-    '<div class="destination-bar">' + moduleNav(page) + `<a class="ad-entry" href="#/after-dark">☾ After Dark <span>18+</span></a></div><div class="shop-mast">${brand()}<div class="quick-search"><form id="mast-search"><button aria-label="Submit search">${icon("search")}</button><input type="search" id="mast-query" placeholder="Search for chocolates, gifts..." aria-label="Search the boutique" autocomplete="off"></form><div class="suggestions" id="mast-results" hidden></div></div><div class="shop-tools">${toolButton("recent", "Recently viewed", "clock")}${toolButton("orders", "My orders", "order")}${toolButton("gift", "Gifting guide", "gift")}${toolButton("wishlist", "Wishlist", "heart")}${toolButton("bag", "Cart", "bag", badge)}${toolButton("account", "Profile", "user")}${toolButton("menu", "More", "more")}</div><div class="phone-actions">${toolButton("search", "Search", "search")}${toolButton("wishlist", "Wishlist", "heart")}</div></div>
+    '<div class="destination-bar">' + moduleNav(page) + `<a class="ad-entry" href="${experiencePages.includes(page) ? "#/after-dark/experiences" : "#/after-dark"}">☾ After Dark <span>18+</span></a></div><div class="shop-mast">${brand()}<div class="directory-tools"><a href="#/plans">Date concierge</a><button data-act="account" aria-label="My account">${icon("user")}</button></div><div class="quick-search"><form id="mast-search"><button aria-label="Submit search">${icon("search")}</button><input type="search" id="mast-query" placeholder="Search for chocolates, gifts..." aria-label="Search the boutique" autocomplete="off"></form><div class="suggestions" id="mast-results" hidden></div></div><div class="shop-tools">${toolButton("recent", "Recently viewed", "clock")}${toolButton("orders", "My orders", "order")}${toolButton("gift", "Gifting guide", "gift")}${toolButton("wishlist", "Wishlist", "heart")}${toolButton("bag", "Cart", "bag", badge)}${toolButton("account", "Profile", "user")}${toolButton("menu", "More", "more")}</div><div class="phone-actions">${toolButton("search", "Search", "search")}${toolButton("wishlist", "Wishlist", "heart")}</div></div>
  <nav class="shop-nav" aria-label="Shop categories"><div class="nav-in"><a class="nav-monogram" href="#/" aria-label="Go Winks home"><img src="/monogram.svg" alt=""></a>${menu(
    "All Products",
    "/shop",
@@ -208,7 +213,7 @@ const tile = (route, name, image) =>
   `<a class="retail-tile" href="#${esc(route)}"><img loading="lazy" src="${esc(image)}" alt=""><span>${esc(name)}</span></a>`;
 const catCard = (c) => tile("/shop/" + c.id, c.name, c.image);
 const card = (p) =>
-  `<article class="product"><a class="pimage" href="#/product/${esc(p.id)}"><img loading="lazy" src="${esc(p.image)}" alt="${esc(p.name)}"><span class="card-view">VIEW DETAILS</span></a><button class="heart-btn ${wishlist().includes(p.id) ? "selected" : ""}" data-heart="${esc(p.id)}" aria-pressed="${wishlist().includes(p.id)}" aria-label="Save ${esc(p.name)}">${icon("heart")}</button>${badges(p, esc)}<h3>${link("/product/" + p.id, esc(p.name))}</h3><div class="price">${fmt(p.price)}</div></article>`;
+  `<article class="product"><a class="pimage" href="#/product/${esc(p.id)}"><img loading="lazy" src="${esc(p.image)}" alt="${esc(p.name)}"><span class="card-view">VIEW DETAILS</span></a><button class="heart-btn ${wishlist().includes(p.id) ? "selected" : ""}" data-heart="${esc(p.id)}" aria-pressed="${wishlist().includes(p.id)}" aria-label="Save ${esc(p.name)}">${icon("heart")}</button>${badges(p, esc)}<h3>${link("/product/" + p.id, esc(p.name))}</h3><div class="price">${fmt(p.price)}${p.available ? "" : " · Awaiting stock"}</div></article>`;
 const crumbs = (label) =>
   `<div class="crumb">${link("/", "Home")} &nbsp;/&nbsp; ${esc(label)}</div>`;
 const intro = (sub, t, p = "") =>
@@ -404,7 +409,7 @@ function shop(route) {
     matches.sort((a, b) => a.name.localeCompare(b.name));
   const title = query
     ? "Results for “" + query + "”"
-    : c?.name || "All products";
+    : c?.name || "Winks Products";
   const options = (key, text) =>
     `<option value="${key}" ${filters.sort === key ? "selected" : ""}>${text}</option>`;
   const ranges = [
@@ -412,7 +417,7 @@ function shop(route) {
     ["under", "Below ₹1,500", source.filter((p) => p.price < 1500).length],
     ["over", "₹1,500 and above", source.filter((p) => p.price >= 1500).length],
   ];
-  return `<section class="plp">${crumbs(c?.name || "All products")}<a class="plp-banner" href="#/gifting"><img src="${esc(state.settings.heroImage)}" alt=""><span>The Romantic Gift Edit</span><b>SHOP NOW</b></a><div class="plp-title"><h1>${esc(title)}</h1><span>${matches.length} products</span></div><div class="plp-tools"><button data-plp-stock="all" class="${!filters.stock ? "active" : ""}">ALL</button><button data-plp-stock="in" class="${filters.stock ? "active" : ""}">IN STOCK</button><button data-act="listing-filters" class="plp-mobile-filter">${icon("filter")} FILTERS</button><select aria-label="Sort by" id="sort">${options("featured", "POPULAR")}${options("low", "PRICE: LOW TO HIGH")}${options("high", "PRICE: HIGH TO LOW")}${options("name", "NAME: A TO Z")}</select></div><div class="filter-chips"><span>FILTERED BY</span>${c ? link("/shop", esc(c.name) + " &nbsp; ×") : "<b>All products</b>"}${filters.range !== "all" ? '<button data-plp-range="all">' + (filters.range === "under" ? "Below ₹1,500" : "₹1,500 and above") + " &nbsp; ×</button>" : ""}${filters.stock ? '<button data-plp-stock="all">In stock &nbsp; ×</button>' : ""}</div><div class="plp-body"><aside class="plp-side"><h2>FILTERS</h2><section><h3>Price</h3>${ranges.map(([k, l, n]) => `<button class="filter-check ${filters.range === k ? "checked" : ""}" data-plp-range="${k}">${esc(l)} (${n})</button>`).join("")}</section><section><h3>Category</h3>${cats()
+  return `<section class="plp">${crumbs(c?.name || "All products")}<a class="plp-banner" href="#/gifting"><img src="${esc(state.settings.heroImage)}" alt=""><span>The Romantic Gift Edit</span><b>SHOP NOW</b></a><div class="plp-title"><h1>${esc(title)}</h1><span>${matches.length} products</span></div><nav class="product-categories" aria-label="Product collections">${link("/shop","All products")}${cats().map(k=>link("/shop/"+k.id,esc(k.short || k.name))).join("")}${link("/boutique","Boutique edits")}</nav><div class="plp-tools"><button data-plp-stock="all" class="${!filters.stock ? "active" : ""}">ALL</button><button data-plp-stock="in" class="${filters.stock ? "active" : ""}">IN STOCK</button><button data-act="listing-filters" class="plp-mobile-filter">${icon("filter")} FILTERS</button><select aria-label="Sort by" id="sort">${options("featured", "POPULAR")}${options("low", "PRICE: LOW TO HIGH")}${options("high", "PRICE: HIGH TO LOW")}${options("name", "NAME: A TO Z")}</select></div><div class="filter-chips"><span>FILTERED BY</span>${c ? link("/shop", esc(c.name) + " &nbsp; ×") : "<b>All products</b>"}${filters.range !== "all" ? '<button data-plp-range="all">' + (filters.range === "under" ? "Below ₹1,500" : "₹1,500 and above") + " &nbsp; ×</button>" : ""}${filters.stock ? '<button data-plp-stock="all">In stock &nbsp; ×</button>' : ""}</div><div class="plp-body"><aside class="plp-side"><h2>FILTERS</h2><section><h3>Price</h3>${ranges.map(([k, l, n]) => `<button class="filter-check ${filters.range === k ? "checked" : ""}" data-plp-range="${k}">${esc(l)} (${n})</button>`).join("")}</section><section><h3>Category</h3>${cats()
     .map((cat) =>
       link(
         "/shop/" + cat.id,
@@ -488,11 +493,12 @@ function sum() {
 }
 function showBag() {
   const list = bagItems();
+  const activities = savedActivities().map(p => `<div class="row-item"><img src="${esc(p.image)}" alt=""><div><h3>${esc(p.name)}</h3><p>Activity pass · ${fmt(p.price)}</p><a class="text-link" href="#/${p.afterDark ? "after-dark/" : ""}activity-checkout/${esc(p.id)}">Checkout pass</a></div><button class="icon" data-remove-pass="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">${icon("x")}</button></div>`).join("");
   open(
     "Your bag",
-    list.length
+    activities + (list.length
       ? `${list.map(({ p, qty }) => `<div class="row-item"><a href="#/${p.afterDark ? "after-dark" : "product"}/${esc(p.id)}"><img src="${esc(p.image)}" alt="${esc(p.name)}"></a><div><h3>${esc(p.name)}</h3><span class="price">${fmt(p.price)}</span><br>${stepper(p.id, qty)}</div><button class="icon" data-remove="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">${icon("x")}</button></div>`).join("")}<form id="coupon-form" class="action-row"><input name="code" aria-label="Offer code" placeholder="Offer code" maxlength="32" style="flex:1" value="${esc(coupon)}"><button class="btn ghost">Apply</button></form><div class="feedback" role="status" id="coupon-feedback"></div><label class="stack">Gift note (optional)<textarea id="gift-note" maxlength="240" placeholder="A little note for them…">${esc(giftNote)}</textarea></label>${sum()}<button class="btn wide" data-act="checkout">Continue to checkout</button>`
-      : empty("Your bag is waiting", "Find something to enjoy together."),
+      : (activities ? "" : empty("Your bag is waiting", "Find something to enjoy together."))),
   );
 }
 function changeBag(id, q) {
@@ -663,8 +669,12 @@ async function launchPayment(order, key) {
         if (order.fulfillment === "event") {
           await refresh(); goto("/connect/me"); toast("Your event ticket is confirmed."); return;
         }
-        if (order.fulfillment === "activity") {
+        if (order.fulfillment === "membership") {
+          sessionStorage.removeItem("gw.conciergeCheckout");
+        } else if (order.fulfillment === "activity") {
           sessionStorage.removeItem("gw.activityCheckout");
+          passBag = passBag.filter(id => !order.items.some(i => i.id === id));
+          save("passes",passBag);
         } else {
           bag = {};
           coupon = "";
@@ -687,7 +697,7 @@ async function launchPayment(order, key) {
   }).open();
 }
 const orderCard = (o) =>
-  `<article class="order"><div class="between"><strong>${esc(o.id)}</strong><span class="chip">${esc(o.status)}</span></div><small>${esc(new Date(o.created).toLocaleDateString("en-IN"))}</small>${o.items.map((i) => `<p>${esc(i.name)} × ${i.qty}</p>`).join("")}<p><b>${fmt(o.total)}</b></p>${ownedPassInfo(o, state.user, esc)}${o.tracking ? "<p>Tracking: " + esc(o.tracking.courier) + " " + esc(o.tracking.awb) + " · " + esc(o.tracking.status) + "</p>" : ""}${o.status === "Awaiting payment" && o.userId === state.user?.id ? (o.items.some(i => i.afterDark) ? link("/after-dark/resume/" + o.id, "Resume in After Dark", "text-link") : '<button class="text-link" data-resume="' + esc(o.id) + '">Resume payment</button>') : ""}${o.note ? "<p>Gift note: " + esc(o.note) + "</p>" : ""}</article>`;
+  `<article class="order"><div class="between"><strong>${esc(o.id)}</strong><span class="chip">${esc(o.status)}</span></div><small>${esc(new Date(o.created).toLocaleDateString("en-IN"))}</small>${o.items.map((i) => `<p>${esc(i.name)} × ${i.qty}</p>`).join("")}<p><b>${fmt(o.total)}</b></p>${planOrderInfo(o,esc)}${ownedPassInfo(o, state.user, esc)}${o.tracking ? "<p>Tracking: " + esc(o.tracking.courier) + " " + esc(o.tracking.awb) + " · " + esc(o.tracking.status) + "</p>" : ""}${o.status === "Awaiting payment" && o.userId === state.user?.id ? (o.items.some(i => i.afterDark) ? link("/after-dark/resume/" + o.id, "Resume in After Dark", "text-link") : '<button class="text-link" data-resume="' + esc(o.id) + '">Resume payment</button>') : ""}${o.note ? "<p>Gift note: " + esc(o.note) + "</p>" : ""}</article>`;
 function account() {
   const u = state.user;
   if (!u)
@@ -718,14 +728,24 @@ function render() {
   if (page !== "after-dark" && darkToken()) leaveDark(api);
   header();
   if (page === "after-dark") mountDark(main, route[2], { api, esc, fmt, render, checkout, ready: !!state.experiences, close,
+    experience: (entries) => {
+      const sub = route.slice(2), scoped = {...state, experiences:entries};
+      const login = () => {returnAfterAuth=hash(); auth();};
+      if (sub[0]==="experiences") mountExperiences(main,entries,sub[1],{esc,fmt,night:true,settings:s});
+      else if (sub[0]==="activity-checkout") activityCheckout({state:scoped,main,esc,fmt,field,api,launchPayment,login},sub[1],sub[2]==="gift");
+      else renderInvitations({main,route:["",...sub],state:scoped,esc,api,signIn:login,night:true});
+    },
     resume: () => {
       if (!route[3]) return;
       open("Resume payment", '<button class="btn" data-resume="' + esc(route[3]) + '">Continue to payment</button>');
     },
   });
+  else if (page === "connect" && !state.settings.connectLive && !["host","studio","me"].includes(route[2])) {
+    main.innerHTML = `<section class="xp-shell connect-soon"><p class="garden-label">Winks Connect</p><h1>Coming soon</h1><p>${esc(s.connectMessage || "We’ll be launching soon.")}</p><a class="btn" href="#/experiences">Explore dates for two</a></section>`;
+  }
   else if (page === "connect") mountConnect({main,route,state,api,esc,fmt,launchPayment,
     login: () => { returnAfterAuth=hash(); auth(); }});
-  else if (!page) main.innerHTML = home();
+  else if (page === "boutique") main.innerHTML = home();
   else if (experiencePages.includes(page) && !state.experiences)
     main.innerHTML = '<section class="xp-shell xp-empty" role="status">' +
       (loadFailed ? 'Could not load experiences. Refresh to try again.' : 'Loading GoWinks Experience…') + '</section>';
@@ -736,7 +756,8 @@ function render() {
     if (page === "activity-gift") activityGift(ctx, route[2] || "");
     else activityCheckout(ctx, route[2], route[3] === "gift");
   }
-  else if (page === "experiences") mountExperiences(main, state.experiences || [], route[2], { esc, fmt });
+  else if (page === "plans") plansPage(main,route[2],{state,fmt,esc,field,api,launchPayment,login:()=>{returnAfterAuth=hash(); auth();}});
+  else if (page === "experiences") mountExperiences(main, state.experiences || [], route[2], { esc, fmt, settings:s });
   else if (page === "invite" || page === "invites") {
     renderInvitations({ main, route, state, esc, api, signIn: () => {
       returnAfterAuth = hash();
@@ -833,7 +854,8 @@ function render() {
         : {
             connect: "Winks Connect",
             "after-dark": "After Dark",
-            experiences: state.experiences?.find(item => item.id === route[2])?.name || "GoWinks Experience",
+            experiences: state.experiences?.find(item => item.id === route[2])?.name || "Winks Experience",
+            plans: "Date concierge memberships",
             invite: "Experience invitation",
             invites: "My invitations",
             wishlist: "Wishlist",
@@ -914,6 +936,17 @@ document.addEventListener("click", async (e) => {
     } catch (e) {
       toast(e.message);
     }
+    return;
+  }
+  if (el.dataset.addPass || el.dataset.removePass) {
+    const id = el.dataset.addPass || el.dataset.removePass;
+    const item = findDate(id);
+    if (el.dataset.addPass && (!item || item.preview || !item.available || item.kind !== "activity")) return;
+    passBag = passBag.filter(entry => entry !== id);
+    if (el.dataset.addPass) passBag.push(id);
+    save("passes", passBag);
+    header();
+    showBag();
     return;
   }
   if (el.dataset.add) {

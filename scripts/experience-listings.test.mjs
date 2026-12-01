@@ -18,9 +18,10 @@ function fixture() {
 test("managers and administrators can curate experiences independently of the merchandise catalog", async () => {
   const call = fixture();
   const initial = await (await call("store")).json();
-  assert.equal(initial.products.length, 6);
-  assert.equal(initial.experiences.length, 4);
-  assert(initial.experiences.every((p) => p.preview));
+  assert.equal(initial.products.length, 106);
+  assert.equal(initial.experiences.length, 104);
+  assert.equal(initial.experiences.filter((p) => p.preview).length, 4);
+  assert.equal(initial.experiences.filter(p=>p.editorial && p.sourceUrl && p.mapUrl).length,100);
   const seed = initial.experiences.find((p) => p.kind === "property");
   const changes = {
     ...seed, name: "Courtyard stay", preview: false, location: "Pune",

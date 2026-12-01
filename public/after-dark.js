@@ -2,20 +2,21 @@ import { badges } from "./shop-activity.js";
 const key = "gw.after-dark";
 let pass;
 try { pass = JSON.parse(sessionStorage.getItem(key)); } catch {}
-let listings, pending, revision = 0, expiryTimer, observer;
+let dates, listings, pending, revision = 0, expiryTimer, observer;
 export const darkToken = () => pass && pass.expires > Date.now() ? pass.token : "";
 export const darkProduct = id => darkToken() && listings?.find(p => p.id === id);
+export const darkDate = id => darkToken() && dates?.find(p => p.id === id);
 export const inDark = () => location.hash.split("/")[1] === "after-dark";
 export function leaveDark(api) {
   const previous = pass;
   revision++;
-  listings = pending = pass = null;
+  dates = listings = pending = pass = null;
   clearTimeout(expiryTimer);
   sessionStorage.removeItem(key);
   if (previous?.token) api("/api/after-dark/access", { confirmed: false }, previous.token).catch(() => {});
 }
 function media(url) {
-  return url?.startsWith("/images/after-dark/") ? url + "?access=" + encodeURIComponent(darkToken()) : url;
+  return (url?.startsWith("/images/after-dark/") || url?.startsWith("/api/media/night/")) ? url + "?access=" + encodeURIComponent(darkToken()) : url;
 }
 const gate = () => `<section class="ad-gate"><div class="ad-gate-inner"><span class="ad-moon" aria-hidden="true">☾</span><h1>After <em>Dark</em></h1><p>A private Go Winks collection for adults.<br>Are you 18 or older?</p><div class="ad-choices"><button class="ad-solid" data-confirm-age>Yes, I’m 18 or older</button><a class="ad-outline" href="#/">No, return to normal mode</a></div><small>We only remember your choice for this visit.</small><div class="ad-status" role="status"></div></div></section>`;
 function film(p, esc) {
@@ -42,7 +43,7 @@ function observeFilms(main) {
   }
 }
 export function stopDarkFilms() { observer?.disconnect(); }
-export function mountDark(main, id, { api, esc, fmt, render, checkout, resume, ready, close }) {
+export function mountDark(main, id, { api, esc, fmt, render, checkout, resume, ready, close, experience }) {
   function scheduleExpiry() {
     clearTimeout(expiryTimer);
     expiryTimer = setTimeout(() => { leaveDark(api); close(); render(); }, Math.max(0, pass.expires - Date.now()));
@@ -74,8 +75,9 @@ export function mountDark(main, id, { api, esc, fmt, render, checkout, resume, r
     main.innerHTML = '<div class="ad-loading" role="status">Opening After Dark…</div>';
     if (!pending) {
       const current = revision;
-      pending = api("/api/after-dark/catalog").then(({ products }) => {
+      pending = api("/api/after-dark/catalog").then(({ products, experiences }) => {
         if (revision !== current || !inDark()) return;
+        dates = experiences.map(p=>({...p,image:media(p.image),photos:(p.photos || []).map(media), video:media(p.video)}));
         listings = products.map(p => ({ ...p, image: media(p.image), video: media(p.video) }));
         pending = null; render();
       }).catch(error => {
@@ -86,6 +88,7 @@ export function mountDark(main, id, { api, esc, fmt, render, checkout, resume, r
     }
     return;
   }
+  if (["experiences","invite","invites","activity-checkout"].includes(id)) { experience(dates); return; }
   const href = p => "#/after-dark/" + encodeURIComponent(p.id);
   const cards = listings.map(p => `<article class="ad-card"><div class="ad-portrait">${film(p, esc)}</div><div class="ad-caption">${badges(p, esc)}<span>${esc(p.tag || "After Dark")}</span><h3><a href="${href(p)}">${esc(p.name)}</a></h3><div><strong>${fmt(p.price)}</strong><a href="${href(p)}">View product <span aria-hidden="true">›</span></a></div></div></article>`).join("");
   if (id && id !== "checkout" && id !== "resume") {

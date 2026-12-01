@@ -5,6 +5,10 @@ import {
 } from "../public/catalog.js";
 import { darkProducts, hasDarkAccess, darkAccessAction } from "./after-dark.mjs";
 import { activitySettings, updateActivity, badgeProducts, shopActivity } from "./shop-activity.mjs";
+import { couplesProducts, honeymoonExtras } from "./couples-products.mjs";
+import { ncrDates } from "./ncr-dates.mjs";
+import { honeymoonDates } from "./honeymoon.mjs";
+import { defaultPlans, validatePlans, membershipBrief, endOfTerm } from "./concierge.mjs";
 import { connectApi } from "./connect.mjs";
 const json = (value, status = 200) =>
   Response.json(value, { status, headers: { "cache-control": "no-store" } });
@@ -22,7 +26,7 @@ const rows = async (db, sql, ...args) =>
   (await stmt(db, sql, ...args).all()).results;
 const safeImage = (v) =>
   typeof v === "string" &&
-  ((v.startsWith("/images/") && !v.includes("..")) || /^https:\/\//.test(v));
+  (/^\/api\/media\/(day|night)\/[a-f0-9-]{36}$/.test(v) || (v.startsWith("/images/") && !v.includes("..")) || /^https:\/\//.test(v));
 const saveOrder = (db, o) =>
   stmt(
     db,
@@ -36,7 +40,7 @@ const getOrder = async (db, id) => {
 };
 async function catalog(db) {
   const edits = await rows(db, "SELECT * FROM catalog"),
-    map = new Map([...initialProducts, ...initialExperiences, ...darkProducts].map((p) => [p.id, { ...p }]));
+    map = new Map([...initialProducts, ...couplesProducts, ...initialExperiences, ...ncrDates, ...darkProducts, ...honeymoonExtras, ...honeymoonDates].map((p) => [p.id, { ...p }]));
   for (const r of edits) map.set(r.id, JSON.parse(r.data));
   const usage = await rows(
     db,
@@ -53,6 +57,7 @@ function listingUrl(value, field) {
   if (typeof value !== "string" || !value || value.length > 1500 || /[\\\s<>"]/.test(value))
     fail(400, `Enter a valid URL for ${field}.`);
   const isAsset = field === "photo" || field === "video";
+  if (field === "photo" && /^\/api\/media\/(day|night)\/[a-f0-9-]{36}$/.test(value)) return value;
   if (isAsset && /^\/images\/[\w./-]+$/.test(value) && !value.includes("..")) return value;
   let url;
   try { url = new URL(value); } catch { fail(400, `Enter a valid URL for ${field}.`); }
@@ -73,10 +78,11 @@ function listingUrl(value, field) {
 async function saveExperience(db, b) {
   const original = b.id ? (await catalog(db)).find((p) => p.id === b.id) : null;
   if (b.id && !original?.kind) fail(404, "Experience listing not found.");
-  if (!["activity", "property", "spot"].includes(b.kind) || (original && original.kind !== b.kind))
+  if (!["activity", "property", "spot"].includes(b.kind) || (original && original.kind !== b.kind && !original.editorial))
     fail(400, "Choose the listing type when you create the experience.");
   if (typeof b.active !== "boolean" || typeof b.preview !== "boolean")
     fail(400, "Choose the listing visibility and publication status.");
+  if (b.afterDark !== undefined && typeof b.afterDark !== "boolean") fail(400,"Choose a valid audience.");
   const isActivity = b.kind === "activity";
   if (!Array.isArray(b.photos) || b.photos.length < 1 || b.photos.length > 12)
     fail(400, "Add one to twelve photo URLs, starting with the cover.");
@@ -96,6 +102,9 @@ async function saveExperience(db, b) {
     name: clean(b.name, 100),
     city: clean(b.city, 90),
     vibe: clean(b.vibe, 60),
+    afterDark: b.afterDark ?? original?.afterDark ?? false,
+    sourceUrl: b.sourceUrl ? listingUrl(b.sourceUrl,"venue website") : "",
+    editorial: !isActivity && (original?.editorial || false),
     duration: clean(b.duration, 80),
     location: clean(b.location, 300),
     mapUrl: b.mapUrl ? listingUrl(b.mapUrl, "Google Maps") : "",
@@ -109,6 +118,7 @@ async function saveExperience(db, b) {
     active: b.active,
     revision: revision + 1,
   };
+  if (!listing.afterDark && photos.some(url => /^\/(?:images\/after-dark|api\/media\/night)\//.test(url))) fail(400,"Use a normal-mode photo or change the audience.");
   if (!listing.name || !listing.city || !listing.detail || !listing.vibe)
     fail(400, "Enter a title, city, vibe and description.");
   const saved = await stmt(db,
@@ -123,7 +133,10 @@ async function saveExperience(db, b) {
 
 async function settings(db) {
   const r = await stmt(db, "SELECT data FROM config WHERE id='store'").first();
-  return { ...initialSettings, ...(r ? JSON.parse(r.data) : {}) };
+  const merged = { plans: defaultPlans, connectMessage: "We’ll be launching soon.", ...initialSettings, ...(r ? JSON.parse(r.data) : {}) };
+  if (!merged.ncrCategories && !merged.categories.some(c => c.id === "clothes"))
+    merged.categories = [...merged.categories, initialSettings.categories.find(c => c.id === "clothes")];
+  return merged;
 }
 async function profile(db, u) {
   const a = await stmt(
@@ -236,6 +249,11 @@ async function capture(db, o, p) {
       409,
       "Payment has not been confirmed. Check your order history for updates.",
     );
+  if (o.fulfillment === "membership") {
+    const starts = new Date().toISOString();
+    await stmt(db,"UPDATE orders SET data=json_set(data,'$.status','Paid','$.payment',?,'$.membership.starts',?,'$.membership.ends',?) WHERE id=? AND json_extract(data,'$.status')='Awaiting payment'",p.id,starts,endOfTerm(starts,o.membership.plan.months),o.id).run();
+    return;
+  }
   await stmt(
     db,
     "UPDATE orders SET data=json_set(data,'$.status','Paid','$.payment',?) WHERE id=? AND json_extract(data,'$.status')='Awaiting payment'",
@@ -275,7 +293,15 @@ async function newOrder(env, u, b, darkAccess) {
   }
   const s = await settings(db),
     seen = new Set(),
-    activityOrder = b.fulfillment === "activity";
+    activityOrder = b.fulfillment === "activity",
+    membership = b.fulfillment === "membership";
+  let brief;
+  if (membership) {
+    const plan = s.plans.find(p => p.active && "plan-"+p.id === b.items[0]?.id);
+    if (!plan || b.items.length !== 1 || b.items[0].qty !== 1 || b.coupon || b.activityGift) fail(400,"Choose one available membership.");
+    brief = membershipBrief(plan, b.brief);
+    list.push({id:"plan-"+plan.id, name:plan.name+" date concierge", price:plan.price, stock:1, available:1, active:true, image:"/images/rosewater-garden.webp"});
+  }
   if (activityOrder && (b.items.length !== 1 || b.items[0]?.qty !== 1))
     fail(400, "Choose a single activity pass per checkout.");
   const items = b.items.map((i) => {
@@ -296,13 +322,14 @@ async function newOrder(env, u, b, darkAccess) {
       ...(activityOrder ? { city: p.city || "", detail: p.detail || "" } : {}),
     };
   });
-  const address = activityOrder
+  const address = activityOrder || membership
     ? { name: clean(b.address?.name, 85), phone: clean(b.address?.phone, 15) }
     : validAddress(b.address || {});
-  if (activityOrder && (!address.name || !/^\d{10}$/.test(address.phone)))
+  if ((activityOrder || membership) && (!address.name || !/^\d{10}$/.test(address.phone)))
     fail(400, "Enter your name and 10-digit mobile number for the booking.");
   let gift;
   if (b.activityGift) {
+    if (items.some(i => i.afterDark)) fail(400,"Use a private invitation for an After Dark experience.");
     const { name, email, phone, message } = b.activityGift;
     if (!activityOrder || !clean(name) || typeof email !== "string" ||
         email.length > 250 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
@@ -318,7 +345,7 @@ async function newOrder(env, u, b, darkAccess) {
   if (coupon && coupon !== s.coupon)
     fail(400, "This offer code is no longer valid.");
   const discount = coupon ? Math.round((subtotal * s.discount) / 100) : 0,
-    shipping = activityOrder || subtotal >= s.shippingThreshold ? 0 : s.shippingFee;
+    shipping = membership || activityOrder || subtotal >= s.shippingThreshold ? 0 : s.shippingFee;
   const o = {
     id: "GW-" + crypto.randomUUID().slice(0, 13).toUpperCase(),
     created: new Date().toISOString(),
@@ -332,6 +359,7 @@ async function newOrder(env, u, b, darkAccess) {
     coupon,
     note: clean(b.note, 240),
     ...(activityOrder ? { fulfillment: "activity" } : {}),
+    ...(membership ? { fulfillment:"membership", membership:brief } : {}),
     ...(gift ? { gift } : {}),
     status: "Preparing payment",
     userId: u.id,
@@ -347,7 +375,7 @@ async function newOrder(env, u, b, darkAccess) {
   try {
     await db.batch([
       put,
-      ...items.map((i) =>
+      ...(membership ? [] : items).map((i) =>
         stmt(
           db,
           "INSERT INTO reservations VALUES(?,?,?,?)",
@@ -394,7 +422,7 @@ function activityPass(order) {
   };
 }
 async function ship(env, o, s, action) {
-  if (["event","activity"].includes(o.fulfillment)) fail(409, "Tickets and activity passes are fulfilled digitally.");
+  if (["event","activity","membership"].includes(o.fulfillment)) fail(409, "Tickets and activity passes are fulfilled digitally.");
   if (
     !env.SHIPROCKET_EMAIL ||
     !env.SHIPROCKET_PASSWORD ||
@@ -519,20 +547,25 @@ async function invitations(req, db, user, path) {
   if (path === "/api/invitations") {
     if (req.method === "GET") {
       const items = await rows(db, "SELECT * FROM invitations WHERE sender_id=? OR recipient_id=? ORDER BY created_at DESC", user.id, user.id);
-      return json(items.map(row => invitationView(row, user)));
+      const adult = await hasDarkAccess(req,db);
+      return json(items.filter(row=>adult || !JSON.parse(row.details).afterDark).map(row => invitationView(row, user)));
     }
     const body = await req.json();
     if (!goodId(body.requestId)) fail(400, "Refresh the form and try again.");
     const previous = () => stmt(db, "SELECT * FROM invitations WHERE sender_id=? AND request_id=?", user.id, body.requestId).first();
     const existing = await previous();
-    if (existing) return json(invitationView(existing, user));
+    if (existing) {
+      if (JSON.parse(existing.details).afterDark && !await hasDarkAccess(req,db)) fail(403,"Confirm your age to view this invitation.");
+      return json(invitationView(existing, user));
+    }
     const listing = (await catalog(db)).find(p => p.id === body.listingId && p.active && ["activity", "spot", "property"].includes(p.kind));
-    if (!listing) fail(404, "This experience is no longer listed.");
+    if (!listing || (listing.afterDark && !await hasDarkAccess(req, db))) fail(404, "This experience is no longer listed.");
     const details = {
       senderName: clean(body.senderName, 80),
       recipientName: clean(body.recipientName, 80),
       message: clean(body.message, 500),
-      listingName: listing.name,
+      listingName: listing.afterDark ? "a private After Dark experience" : listing.name,
+      afterDark: !!listing.afterDark,
       preview: listing.preview === true,
     };
     if (!details.senderName || !details.recipientName) fail(400, "Enter both names.");
@@ -548,6 +581,7 @@ async function invitations(req, db, user, path) {
   const load = () => stmt(db, "SELECT * FROM invitations WHERE token=?", token).first();
   const row = await load();
   if (!row) fail(404, "Invitation unavailable.");
+  if (JSON.parse(row.details).afterDark && !await hasDarkAccess(req,db)) fail(403,"Confirm your age in After Dark to open this invitation.");
   if (req.method === "GET") return json(invitationView(row, user));
   const { action, phone } = await req.json();
   if (action === "withdraw" && row.sender_id === user.id) {
@@ -582,6 +616,14 @@ export async function api(req, env, u) {
       new URL(req.headers.get("origin")).origin !== new URL(req.url).origin
     )
       fail(403, "Cross-site request denied.");
+    const mediaMatch = path.match(/^\/api\/media\/(day|night)\/([a-f0-9-]{36})$/);
+    if (mediaMatch && method === "GET") {
+      if (mediaMatch[1] === "night" && !await hasDarkAccess(req,db,true)) fail(403,"Confirm your age to view this image.");
+      const asset = await stmt(db,"SELECT data FROM config WHERE id=?",path).first();
+      if (!asset) fail(404,"Image unavailable.");
+      return new Response(Uint8Array.from(atob(asset.data), c=>c.charCodeAt(0)), {headers:{"content-type":"image/webp","x-content-type-options":"nosniff","cache-control":mediaMatch[1] === "night" ? "private, no-store":"public, max-age=31536000, immutable"}});
+    }
+    if (method==="POST" && /^\/api\/connect\/events\/[^/]+\/book$/.test(path) && !(await settings(db)).connectLive) fail(409,"Winks Connect will be launching soon.");
     if (path.startsWith("/api/connect/")) return json(await connectApi(req,env,u,await permissions(env,u),
       body => gateway(env,"orders",body)));
     if (path === "/api/activity/pulse" && method === "POST") {
@@ -591,7 +633,7 @@ export async function api(req, env, u) {
       let id = "";
       if (goodId(body.product)) {
         const row = await stmt(db, "SELECT data FROM catalog WHERE id=?", body.product).first();
-        const p = row ? JSON.parse(row.data) : [...initialProducts, ...darkProducts].find(p => p.id === body.product);
+        const p = row ? JSON.parse(row.data) : [...initialProducts, ...couplesProducts, ...darkProducts, ...honeymoonExtras].find(p => p.id === body.product);
         if (p?.active && !p.kind && !!p.afterDark === dark) id = p.id;
       }
       return json(await shopActivity(req, db, cfg, dark ? "after-dark" : "boutique", id, body));
@@ -599,7 +641,8 @@ export async function api(req, env, u) {
     if (path === "/api/after-dark/access" && method === "POST") return await darkAccessAction(req, db);
     if (path === "/api/after-dark/catalog" && method === "GET") {
       if (!await hasDarkAccess(req, db)) fail(403, "Confirm you are 18 or older to enter After Dark.");
-      return json({ products: await badgeProducts(db, (await catalog(db)).filter(p => p.afterDark && p.active && !p.kind), await activitySettings(db)) });
+      const entries = (await catalog(db)).filter(p=>p.afterDark && p.active);
+      return json({ products: await badgeProducts(db, entries.filter(p => !p.kind), await activitySettings(db)), experiences:entries.filter(p=>p.kind) });
     }
     if (path === "/api/invitations" || path.startsWith("/api/invitations/"))
       return await invitations(req, db, u, path);
@@ -638,7 +681,7 @@ export async function api(req, env, u) {
           edits: (s.edits || []).map(e => ({ ...e, items: e.items.filter(id => visible.has(id)) })) },
         activity: { ...activity, phone: activity.whatsapp ? activity.phone : "" },
         products: await badgeProducts(db, list.filter(p => visible.has(p.id)), activity),
-        experiences: list.filter((p) => p.kind && p.active),
+        experiences: list.filter((p) => p.kind && p.active && !p.afterDark),
         user: u ? { ...(await profile(db, u)), role } : null,
         hosted: !!env.HOSTED,
         paymentsReady: !!(env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET),
@@ -693,7 +736,7 @@ export async function api(req, env, u) {
       const visible = await hasDarkAccess(req, db);
       return json(orders.map(r => {
         const o = JSON.parse(r.data);
-        if (!visible) o.items = o.items.map(i => i.afterDark ? { ...i, name: "After Dark item", image: "/monogram.svg" } : i);
+        if (!visible) o.items = o.items.map(i => i.afterDark ? { id:"private", qty:i.qty, price:i.price, afterDark:true, name:"After Dark item", image:"/monogram.svg" } : i);
         return o;
       }));
     }
@@ -770,6 +813,15 @@ export async function api(req, env, u) {
             : [],
       });
     }
+    if (path === "/api/manage/media" && method === "POST") {
+      if (!["day","night"].includes(b.audience) || typeof b.base64 !== "string" || b.base64.length > 480000 || !/^[A-Za-z0-9+/]+=*$/.test(b.base64))
+        fail(400,"Choose a smaller image.");
+      const raw = atob(b.base64);
+      if (raw.slice(0,4) !== "RIFF" || raw.slice(8,12) !== "WEBP") fail(400,"Choose a supported photo.");
+      const url = "/api/media/"+b.audience+"/"+crypto.randomUUID();
+      await stmt(db,"INSERT INTO config(id,data) VALUES(?,?)",url,b.base64).run();
+      return json({url},201);
+    }
     if (path === "/api/manage/experience" && method === "POST")
       return json(await saveExperience(db, b));
     if (path === "/api/manage/activity" && method === "POST") return json(await updateActivity(db,b));
@@ -791,7 +843,7 @@ export async function api(req, env, u) {
         price: Number(b.price),
         stock: Number(b.stock),
       };
-      if (!p.afterDark && p.image.startsWith("/images/after-dark/"))
+      if (!p.afterDark && /^\/(?:images\/after-dark|api\/media\/night)\//.test(p.image))
         fail(400, "Choose a normal-mode image or set the audience to After Dark.");
       if (
         !goodId(p.id) ||
@@ -813,6 +865,8 @@ export async function api(req, env, u) {
     if (path === "/api/manage/settings" && method === "POST") {
       const s = await settings(db);
       for (const k of [
+        "experienceTitle", "experienceAccent", "experienceIntro",
+        "connectMessage",
         "gardenHeadline",
         "gardenScript",
         "gardenTagline",
@@ -859,6 +913,13 @@ export async function api(req, env, u) {
           return { productId: reel.productId, video: clean(reel.video, 1500), poster: clean(reel.poster, 1500) };
         });
       }
+      if ("experienceCover" in b) {
+        if(!safeImage(b.experienceCover) || b.experienceCover.includes("/night/") || b.experienceCover.includes("/after-dark/")) fail(400,"Choose a public homepage photo.");
+        s.experienceCover=b.experienceCover;
+      }
+      if ("connectLive" in b) { if(typeof b.connectLive!=="boolean") fail(400,"Choose the Connect launch setting."); s.connectLive=b.connectLive; }
+      if ("plans" in b) s.plans = validatePlans(b.plans);
+      if ("categories" in b) s.ncrCategories = true;
       if ("heroVideo" in b) {
         if (b.heroVideo && !safeImage(b.heroVideo))
           fail(400, "Use an HTTPS video URL or a store media path.");
@@ -986,6 +1047,19 @@ export async function api(req, env, u) {
         b.role,
       ).run();
       return json({ ok: true });
+    }
+    if (path === "/api/manage/plan-date" && method === "POST") {
+      const order = await getOrder(db, b.id);
+      const m = order?.membership;
+      if (!m || order.status !== "Paid" || Date.parse(m.ends) < Date.now()) fail(409,"An active paid membership is required.");
+      const type = b.type === "surprise" ? "surprise" : "date", name = clean(b.name,160);
+      const day = clean(b.day,10);
+      if (!name || !/^\d{4}-\d{2}-\d{2}$/.test(day) || new Date(day+"T12:00Z").toJSON()?.slice(0,10)!==day ||
+          day < m.starts.slice(0,10) || day > m.ends.slice(0,10)) fail(400,"Choose a date inside the membership term.");
+      if (m.itinerary.filter(i=>i.type===type).length >= (type==="date" ? m.plan.dates : m.plan.surprises)) fail(409,"All slots of this type have been planned.");
+      const changed = await stmt(db,"UPDATE orders SET data=json_insert(data,'$.membership.itinerary[#]',json(?)) WHERE id=? AND json_array_length(data,'$.membership.itinerary')=? AND json_extract(data,'$.status')='Paid'",JSON.stringify({name,day,type}),order.id,m.itinerary.length).run();
+      if (!(changed.meta?.changes ?? changed.changes)) fail(409,"The plan changed. Refresh and try again.");
+      return json({ok:true});
     }
     if (path === "/api/manage/redeem-activity" && method === "POST") {
       const order = await getOrder(db, clean(b.id, 100));

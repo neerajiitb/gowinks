@@ -29,7 +29,7 @@ function shop() {
 }
 test("visitors can browse and only staff can edit the catalogue", async () => {
   const { call } = shop();
-  assert.equal((await (await call("store", null)).json()).products.length, 6);
+  assert.equal((await (await call("store", null)).json()).products.length, 106);
   assert.equal((await call("manage", null)).status, 401);
   assert.equal((await call("manage", buyer)).status, 403);
   await call("profile", manager, { name: "Store manager" });
