@@ -1,4 +1,12 @@
+@font-face {
+  font-family: "Italiana";
+  src: url("/fonts/italiana-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
 :root {
+  --font-family: "Italiana", Georgia, serif;
   --paper: #fdfaf7;
   --wine: #53182e;
   --ink: #321b24;
@@ -6,8 +14,6 @@
   --gold: #a68155;
   --muted: #74666a;
   --line: #e4d8d4;
-  --display: "Cormorant Garamond", Georgia, serif;
-  --sans: "DM Sans", Arial, sans-serif;
 }
 * {
   box-sizing: border-box;
@@ -16,7 +22,7 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font: 400 16px/1.5 var(--sans);
+  font: 400 16px/1.5 var(--font-family);
 }
 button,
 input,
@@ -67,7 +73,7 @@ h1,
 h2,
 h3,
 .serif {
-  font-family: var(--display);
+  font-family: var(--font-family);
   font-weight: 500;
   line-height: 1.04;
 }
@@ -82,7 +88,7 @@ h3 {
   font-size: 28px;
 }
 em {
-  font-family: var(--display);
+  font-family: var(--font-family);
   font-weight: 400;
 }
 .glyph {
@@ -133,7 +139,7 @@ header {
   margin: auto;
 }
 .brand {
-  font: 500 51px/0.95 var(--display);
+  font: 500 51px/0.95 var(--font-family);
   letter-spacing: -3.4px;
   color: var(--wine);
   position: relative;
@@ -145,7 +151,7 @@ header {
 }
 .brand sup {
   position: absolute;
-  font: 12px/1 Georgia;
+  font: 12px/1 var(--font-family);
   letter-spacing: 0;
   top: 1px;
   right: -12px;
@@ -774,7 +780,7 @@ body:has(dialog[open]) {
   font-size: 39px;
 }
 .close {
-  font: 33px/1 var(--display);
+  font: 33px/1 var(--font-family);
 }
 #dialog-body p {
   margin: 10px 0;
@@ -848,7 +854,7 @@ body:has(dialog[open]) {
   display: block;
   width: 100%;
   text-align: left;
-  font: 25px var(--display);
+  font: 25px var(--font-family);
   padding: 12px 0;
   border-bottom: 1px solid var(--line);
 }

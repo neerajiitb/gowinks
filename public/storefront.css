@@ -1,9 +1,3 @@
-@font-face {
-  font-family: Quicksand;
-  src: url("/fonts/Quicksand.ttf") format("truetype");
-  font-weight: 300 700;
-  font-display: swap;
-}
 :root {
   --paper: #fffaf6;
   --wine: #39104e;
@@ -15,8 +9,6 @@
   --peach: #ffdfbb;
   --coral: #aa384c;
   --mast-gradient: radial-gradient(ellipse at 42% 120%, #582074, #35104b 68%, #290d39);
-  --sans: Quicksand, system-ui, sans-serif;
-  --display: Quicksand, system-ui, sans-serif;
   --film-base: #38114e;
 }
 [hidden] {
@@ -104,7 +96,7 @@ body {
   min-width: 0;
   min-height: 36px;
   outline: none;
-  font: 400 14px var(--sans);
+  font: 400 14px var(--font-family);
 }
 .quick-search input::placeholder {
   color: var(--muted);
@@ -144,7 +136,7 @@ body {
   justify-content: center;
   gap: 4px;
   white-space: nowrap;
-  font: 600 11px/1.3 var(--sans);
+  font: 600 11px/1.3 var(--font-family);
   color: inherit;
   min-height: 43px;
   min-width: 32px;
@@ -170,7 +162,7 @@ body {
   color: white;
   border-radius: 12px;
   min-width: 14px;
-  font: 700 10px/14px var(--sans);
+  font: 700 10px/14px var(--font-family);
 }
 .phone-actions,
 #mobile-dock {
@@ -222,7 +214,7 @@ body {
   gap: 16px;
 }
 .nav-parent {
-  font: 600 12px/1.4 var(--sans);
+  font: 600 12px/1.4 var(--font-family);
   letter-spacing: 0.065em;
   display: flex;
   height: 100%;
@@ -349,7 +341,7 @@ body {
   margin: 0;
   text-align: center;
   padding: 12px 15px;
-  font: 650 clamp(28px, 2.45vw, 48px) / 1.18 var(--display);
+  font: 650 clamp(28px, 2.45vw, 48px) / 1.18 var(--font-family);
   letter-spacing: -0.035em;
 }
 .category-stage > h2 {
@@ -394,7 +386,7 @@ body {
     transparent
   );
   color: #fff;
-  font: 600 clamp(18px, 1.65vw, 24px) / 1.1 var(--display);
+  font: 600 clamp(18px, 1.65vw, 24px) / 1.1 var(--font-family);
   letter-spacing: 0.01em;
 }
 .mosaic > .retail-tile:first-child {
@@ -461,7 +453,7 @@ body {
   letter-spacing: 0.17em;
 }
 .campaign-copy h2 {
-  font: 600 clamp(30px, 4.4vw, 69px) / 1.05 var(--display);
+  font: 600 clamp(30px, 4.4vw, 69px) / 1.05 var(--font-family);
   margin: 13px 0 17px;
   letter-spacing: -0.035em;
 }
@@ -519,7 +511,7 @@ body {
 .pick-grid .retail-tile span,
 .marquee .retail-tile span {
   text-align: center;
-  font: 600 22px/1.2 var(--sans);
+  font: 600 22px/1.2 var(--font-family);
 }
 .marquee {
   overflow: hidden;
@@ -608,7 +600,7 @@ body {
   text-align: center;
   background: #38114eed;
   color: white;
-  font: 600 12px/1 var(--sans);
+  font: 600 12px/1 var(--font-family);
   letter-spacing: 0.1em;
   padding: 13px;
   transform: translateY(105%);
@@ -619,7 +611,7 @@ body {
   transform: none;
 }
 .product h3 {
-  font: 700 16px/1.4 var(--sans);
+  font: 700 16px/1.4 var(--font-family);
   margin: 9px 0 3px;
   letter-spacing: 0;
 }
@@ -676,7 +668,7 @@ body {
 }
 .intro h1,
 .details h1 {
-  font-family: var(--display);
+  font-family: var(--font-family);
   font-size: clamp(34px, 3.4vw, 54px);
   letter-spacing: -0.035em;
   color: var(--wine);
@@ -698,7 +690,7 @@ body {
   color: var(--muted);
 }
 .dialog-top h2 {
-  font: 600 28px/1.2 var(--sans);
+  font: 600 28px/1.2 var(--font-family);
   letter-spacing: -1px;
 }
 .dialog-top,
@@ -748,7 +740,7 @@ dialog[open]::backdrop {
 }
 .empty h3,
 .row-item h3 {
-  font-family: var(--sans);
+  font-family: var(--font-family);
   font-size: 18px;
 }
 .admin .gw-brand {
@@ -871,7 +863,7 @@ dialog[open]::backdrop {
     grid-row: span 2;
   }
   .retail-tile span {
-    font-family: var(--sans);
+    font-family: var(--font-family);
     font-size: 14px;
     font-weight: 600;
     padding: 15px 8px 8px;
@@ -1090,7 +1082,7 @@ dialog[open]::backdrop {
   background: #2c093a99;
 }
 .plp-banner span {
-  font: 600 clamp(26px, 4.2vw, 65px) / 1 var(--display);
+  font: 600 clamp(26px, 4.2vw, 65px) / 1 var(--font-family);
 }
 .plp-banner b {
   border: 1px solid white;
@@ -1106,7 +1098,7 @@ dialog[open]::backdrop {
   padding: 21px 2.6% 30px;
 }
 .plp-title h1 {
-  font: 600 clamp(21px, 2.35vw, 38px) / 1.1 var(--display);
+  font: 600 clamp(21px, 2.35vw, 38px) / 1.1 var(--font-family);
   color: var(--coral);
   text-transform: uppercase;
   letter-spacing: 0;
@@ -1190,7 +1182,7 @@ dialog[open]::backdrop {
   background: var(--wine);
   color: #fff;
   padding: 14px 15px;
-  font: bold 13px/1.1 var(--display);
+  font: bold 13px/1.1 var(--font-family);
   letter-spacing: 0.06em;
 }
 .plp-side section,
@@ -1200,7 +1192,7 @@ dialog[open]::backdrop {
 }
 .plp-side h3,
 #dialog-body:has(.filter-check) h3 {
-  font: 700 14px var(--sans);
+  font: 700 14px var(--font-family);
   margin-bottom: 7px;
 }
 .filter-check {
@@ -1250,12 +1242,12 @@ dialog[open]::backdrop {
   width: 16px;
 }
 .plp-products .product h3 {
-  font: 400 13px/1.4 var(--sans);
+  font: 400 13px/1.4 var(--font-family);
   margin: 8px 12px 0;
   color: var(--muted);
 }
 .plp-products .price {
-  font: 700 19px/1.5 var(--sans);
+  font: 700 19px/1.5 var(--font-family);
   padding: 0 12px 12px;
 }
 .pdp {
@@ -1305,7 +1297,7 @@ dialog[open]::backdrop {
   height: 100%;
 }
 .pdp-info h1 {
-  font: 600 clamp(25px, 2.35vw, 39px) / 1.15 var(--display);
+  font: 600 clamp(25px, 2.35vw, 39px) / 1.15 var(--font-family);
   letter-spacing: 0;
   color: var(--ink);
 }
@@ -1599,7 +1591,7 @@ dialog[open]::backdrop {
 
 /* Destinations stay within a thumb's reach on each module. */
 .module-nav { display:flex; justify-content:center; align-items:center; gap:6px; padding:4px 10px; background:#370911; color:#fff0df; }
-.module-nav a { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:44px; padding:3px clamp(6px,2vw,13px); border:1px solid #a57072; border-radius:100px; text-decoration:none; color:inherit; white-space:nowrap; font:650 .84rem/1.15 var(--sans); }
+.module-nav a { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:44px; padding:3px clamp(6px,2vw,13px); border:1px solid #a57072; border-radius:100px; text-decoration:none; color:inherit; white-space:nowrap; font:650 .84rem/1.15 var(--font-family); }
 .module-nav a[aria-current] { color:#471021; background:#ffdfc1; border-color:#ffdfc1; }
 .module-nav svg { width:14px; height:14px; }
 .module-nav a:hover,.module-nav a:focus-visible { box-shadow:0 0 0 2px #f8c8aa; }

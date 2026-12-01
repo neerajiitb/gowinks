@@ -10,10 +10,10 @@ body.ad-mode{background:#170c16;color:#f9e2d9;padding-bottom:0}
 .ad-bar button,.ad-bar .ad-normal{display:inline-flex;align-items:center;justify-content:center;gap:6px;color:#ffe2d2;background:transparent;border:1px solid #895b6d;border-radius:100px;padding:8px 13px;font:inherit;font-size:13px;font-weight:700;min-height:42px;text-decoration:none}
 .ad-mode #main{background:#170c16;color:#f9e2d9}
 .ad-mode #main :is(h1,h2,h3,p){color:inherit}
-.ad-mode #main :is(h1,h2,h3){font-family:Georgia,'Times New Roman',serif;font-weight:400;letter-spacing:-.045em}
+.ad-mode #main :is(h1,h2,h3){font-family:var(--font-family);font-weight:400;letter-spacing:-.045em}
 .ad-mode #main h1{font-size:clamp(64px,10vw,144px);line-height:.93;margin:18px 0}
 .ad-mode #main h1 em{color:#f4b2a4;font-weight:400}
-.ad-label,.ad-caption>span{font:700 11px/1.5 Quicksand,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#f6bcab}
+.ad-label,.ad-caption>span{font:700 11px/1.5 var(--font-family);letter-spacing:.16em;text-transform:uppercase;color:#f6bcab}
 .ad-gate,.ad-loading{min-height:calc(100svh - 60px);display:grid;place-content:center;text-align:center;padding:30px 18px;background:radial-gradient(ellipse at 45% 34%,#512238 0%,#2e1527 38%,#170c16 78%)}
 .ad-gate-inner{max-width:640px}.ad-gate p,.ad-hero p,.ad-detail-info p{font-size:clamp(16px,2vw,21px);line-height:1.55}
 .ad-moon{font-family:Georgia,serif;color:#f8c5a7;font-size:55px}.ad-choices{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:27px 0 18px}
