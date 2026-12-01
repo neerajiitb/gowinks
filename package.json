@@ -7,8 +7,11 @@
     "node": ">=24"
   },
   "scripts": {
+    "predev": "node scripts/prepare-font.mjs",
     "dev": "node --env-file-if-exists=.env server/node.mjs",
+    "prestart": "node scripts/prepare-font.mjs",
     "start": "node --env-file-if-exists=.env server/node.mjs",
+    "prebuild": "node scripts/prepare-font.mjs",
     "build": "node scripts/build.mjs",
     "test": "node --test scripts/*.test.mjs"
   }

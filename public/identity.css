@@ -1,5 +1,3 @@
-/* A high-contrast serif with optical sizing for small labels and display capitals. */
-body { font-optical-sizing:auto; }
 :where(h1,h2,h3,h4,h5,h6,nav,header button,.nav-panel,.menu-link,.retail-tile span,.shop-tool,
        .directory-tools,.ad-entry,.account-tabs,.wc-word,.category-grid,.product-categories,
        .plp-side summary,.shop-reel-product strong,.rec-filter,.rec-scroll button,.tile-kicker) {
