@@ -50,6 +50,13 @@
       "when": 1795737600001,
       "tag": "0006_winks_connect_image",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1796285400000,
+      "tag": "0007_knit_storefront_art",
+      "breakpoints": true
     }
   ]
 }

@@ -1,30 +1,30 @@
 body:not(.ad-mode) {
-  --nectarine: #d7897f;
-  --peche: #f9b95c;
-  --menthe: #96c7b3;
-  --lagune: #6398a9;
-  --umber: #172f37;
-  --bronze: #184b50;
-  --antique-gold: var(--nectarine);
-  --sandstone: #d9eee1;
-  --parchment: #ecf6ee;
-  --champagne: var(--peche);
+  --tangerine: #f37328;
+  --marigold: #ffad13;
+  --sage: #93b673;
+  --honey: #f6cb55;
+  --umber: #30291c;
+  --bronze: #2b5137;
+  --antique-gold: var(--tangerine);
+  --sandstone: #e0eac9;
+  --parchment: #f3f5da;
+  --champagne: var(--marigold);
   --wine: var(--bronze);
   --garnet: var(--umber);
-  --ink: #172f37;
-  --muted: #415951;
-  --paper: #fffaf1;
-  --pink: #f8d7ca;
-  --blush: #ffead7;
+  --ink: #30291c;
+  --muted: #555944;
+  --paper: #fff9e9;
+  --pink: #ffd8a8;
+  --blush: #fff0cb;
   --peach: #fff9ed;
-  --coral: #802e36;
-  --gold: #315b62;
-  --line: #b9cfc2;
+  --coral: #8d3819;
+  --gold: #365639;
+  --line: #c8cca4;
   --glass: rgb(253 255 248 / 86%);
   --film-base: var(--umber);
-  --mast-gradient: linear-gradient(110deg,#173d47,#265963 62%,#18474a);
-  --tap-light: radial-gradient(ellipse,#fffbd1df,var(--peche) 12%,#d7897f70 40%,transparent 70%);
-  --route-light: radial-gradient(ellipse,#e6ffeddf,#96c7b390 32%,#6398a948 52%,transparent 72%);
+  --mast-gradient: linear-gradient(110deg,#293e26,#385b37 62%,#36512a);
+  --tap-light: radial-gradient(ellipse,#fffbd1df,var(--marigold) 12%,#f3732870 40%,transparent 70%);
+  --route-light: radial-gradient(ellipse,#fff4acdf,#93b67390 32%,#f6cb5548 52%,transparent 72%);
   accent-color: var(--bronze);
 }
 .destination-bar {
@@ -61,8 +61,8 @@ body:not(.ad-mode) .inside { background: var(--paper); }
 body:not(.ad-mode) :is(.shop-live, .shop-badges span, .retail-foot, .notice, .feedback, .chip, .activity-pass-summary) { background: var(--blush); color: var(--wine); }
 body:not(.ad-mode) .shop-live span::before { background: var(--antique-gold); }
 body:not(.ad-mode) .rec-tools { background: var(--glass); border-color: var(--line); }
-body:not(.ad-mode) .card-view { background: #173d47ed; }
-body:not(.ad-mode) .plp-banner::after { background: #173d47ad; }
+body:not(.ad-mode) .card-view { background: #293e26ed; }
+body:not(.ad-mode) .plp-banner::after { background: #293e26ad; }
 body:not(.ad-mode) .pd-buy button:first-child { background: var(--wine); color: white; border-color: var(--wine); }
 body:not(.ad-mode) .xp-cover { background: var(--mast-gradient); }
 body:not(.ad-mode) :is(.xp-cover h1 span, .wc-hero h1 i) { color: var(--sandstone); font: 400 1.07em/1.1 var(--font-family); letter-spacing: 0; }
@@ -206,17 +206,17 @@ body:not(.ad-mode) :focus-visible { outline-color: var(--gold); }
 body:not(.ad-mode) .retail-credit :focus-visible { outline-color: var(--champagne); }
 body:not(.ad-mode) ::selection { background: var(--sandstone); color: var(--umber); }
 
-/* Mint and lagoon frame the catalog. The large warm arch echoes the reference interior. */
+/* Citrus and sweater-green frame the daytime illustrations. */
 body:not(.ad-mode) :is(.xp-directory,.concierge-page,.connect-soon,.category-stage,.picked,.watch-shop,.plp,.inside,.pdp) {
   background-color: var(--paper);
-  background-image: radial-gradient(ellipse at 0 0,#96c7b380,transparent 68%),
-                    linear-gradient(120deg,#eff8ea,#fff3df 63%,#f7d3c7);
+  background-image: radial-gradient(ellipse at 0 0,#93b67380,transparent 68%),
+                    linear-gradient(120deg,#edf0d3,#fff4d5 63%,#ffe2be);
   background-size: 100% 35rem,100% 100%;
   background-repeat: no-repeat;
 }
-body:not(.ad-mode) .shop-mast { background: linear-gradient(105deg,#fff4d9f0,#fee1bbdc 58%,#f6c6b7df); }
+body:not(.ad-mode) .shop-mast { background: linear-gradient(105deg,#fff6ccf0,#ffdea0dc 58%,#ffb26bdf); }
 body:not(.ad-mode) .destination-bar {
-  background: linear-gradient(100deg,#96c7b3f5,#b9decbf5 48%,#81b0baf2);
+  background: linear-gradient(100deg,#93b673f5,#c9d890f5 48%,#e7ca69f2);
   color: var(--ink);
 }
 body:not(.ad-mode) :is(.date-cover,.garden-hero) {
@@ -224,7 +224,7 @@ body:not(.ad-mode) :is(.date-cover,.garden-hero) {
   grid-template-columns: minmax(0,1.08fr) minmax(0,1fr);
   gap: clamp(24px,4vw,70px);
   padding: clamp(24px,4vw,68px) clamp(24px,6vw,96px);
-  background: linear-gradient(115deg,var(--peche),#ffc180 44%,var(--nectarine) 84%);
+  background: linear-gradient(115deg,var(--marigold),#ffb72c 44%,var(--tangerine) 84%);
   color: var(--ink);
 }
 body:not(.ad-mode) :is(.date-cover,.garden-hero)::before {
@@ -233,21 +233,25 @@ body:not(.ad-mode) :is(.date-cover,.garden-hero)::before {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: radial-gradient(ellipse at 8% 6%,#ffdf9999 0 38%,transparent 38.15%),
-              radial-gradient(ellipse at 102% 102%,#6398a9c9 0 24%,#96c7b3cc 24.15% 34%,transparent 34.15%);
+  background: radial-gradient(ellipse at 8% 6%,#ffd26399 0 38%,transparent 38.15%),
+              radial-gradient(ellipse at 102% 102%,#f6cb55c9 0 24%,#93b673cc 24.15% 34%,transparent 34.15%);
 }
 body:not(.ad-mode) :is(.date-art,.garden-art) {
   position: relative;
   inset: auto;
   z-index: 0;
   grid-area: 1 / 2;
+  justify-self: center;
   align-self: center;
-  width: 100%;
-  height: clamp(245px,28vw,430px);
+  width: min(100%, clamp(250px,31vw,450px));
+  height: auto;
+  aspect-ratio: 1;
   object-fit: cover;
-  border-radius: 48% 48% 24px 24px / 55% 55% 24px 24px;
-  border: 3px solid #fff6dbe8;
-  box-shadow: 8px 8px 0 #19485197;
+  object-position: center;
+  box-sizing: border-box;
+  border-radius: 34% 34% 24px 24px / 22% 22% 24px 24px;
+  border: 4px solid #fff1bc;
+  box-shadow: 7px 8px 0 #a65b1a61;
 }
 body:not(.ad-mode) :is(.date-copy,.garden-copy) {
   grid-area: 1 / 1;
@@ -259,15 +263,15 @@ body:not(.ad-mode) :is(.date-copy,.garden-copy) {
 body:not(.ad-mode) :is(.date-cover,.garden-hero) :is(.garden-tagline,.garden-label,.garden-explore) { color: var(--umber); }
 body:not(.ad-mode) :is(.date-cover,.garden-hero) .garden-label::before { background: var(--champagne); }
 body:not(.ad-mode) :is(.date-cover,.garden-hero) .garden-shop { background: #f7eedc; color: var(--ink); box-shadow: inset 0 0 0 1px #d8bf90; }
-body:not(.ad-mode) :is(.date-cover,.garden-hero) .garden-shop:hover { background: #25535b; }
+body:not(.ad-mode) :is(.date-cover,.garden-hero) .garden-shop:hover { background: #385a31; }
 body:not(.ad-mode) :is(.date-cover,.garden-hero) .garden-explore { text-decoration-color: var(--champagne); }
-body:not(.ad-mode) :is(.plan-card,.wc-panel,.retail-foot) { background: linear-gradient(115deg,#96c7b3bb,#c7e2d5dd 55%,#6398a988); }
-body:not(.ad-mode) :is(.stack input,.stack textarea,.stack select,.xp-fields select,.xp-fields input) { background-color: #fffdf7; color: var(--ink); border-color: #89aca2; }
+body:not(.ad-mode) :is(.plan-card,.wc-panel,.retail-foot) { background: linear-gradient(115deg,#93b673bb,#e0e7b6dd 55%,#f6cb5588); }
+body:not(.ad-mode) :is(.stack input,.stack textarea,.stack select,.xp-fields select,.xp-fields input) { background-color: #fffdf7; color: var(--ink); border-color: #9caa7d; }
 body:not(.ad-mode) :is(.plp-title h1,.product-categories a,.price,.tile-meta strong,.garden-label,.wc-filters label) { color: var(--bronze); }
 body:not(.ad-mode) .product-categories a[aria-current],
 body:not(.ad-mode) .product-categories a:hover { background: var(--umber); color: var(--peach); }
 body:not(.ad-mode) .retail-credit { background: var(--mast-gradient); }
-body:not(.ad-mode) dialog::backdrop { background-color: #264b5555; }
+body:not(.ad-mode) dialog::backdrop { background-color: #57412455; }
 body:not(.ad-mode) #toast { background: var(--umber); color: var(--peach); }
 @media (max-width:650px) {
   body:not(.ad-mode) :is(.date-cover,.garden-hero) {
@@ -277,9 +281,8 @@ body:not(.ad-mode) #toast { background: var(--umber); color: var(--peach); }
   }
   body:not(.ad-mode) :is(.date-art,.garden-art) {
     grid-area: 1 / 1;
-    justify-self: end;
-    width: 88%;
-    height: clamp(145px,43vw,235px);
+    justify-self: center;
+    width: clamp(180px,57vw,276px);
   }
   body:not(.ad-mode) :is(.date-copy,.garden-copy) { grid-area: 2 / 1; }
 }
@@ -289,7 +292,7 @@ body:not(.ad-mode) :is(.date-cover,.garden-hero) h1 {
   font-weight: 600;
 }
 body:not(.ad-mode) :is(.date-cover,.garden-hero) h1 em {
-  color: #742734;
+  color: #703718;
   font-weight: 500;
 }
 body:not(.ad-mode) :is(.date-cover,.garden-hero) .garden-shop {
@@ -300,9 +303,9 @@ body:not(.ad-mode) :is(.date-cover,.garden-hero) .garden-shop {
 }
 body:not(.ad-mode) #main .listing-tile {
   background: var(--glass);
-  --tile-accent: var(--menthe);
-  box-shadow: 0 5px 16px #154a5120;
-  border-color: #88b6af9c;
+  --tile-accent: var(--sage);
+  box-shadow: 0 5px 16px #4b542720;
+  border-color: #a6ae709c;
 }
 body:not(.ad-mode) #main .tile-caption h3 { font-weight: 600; }
 body:not(.ad-mode) .destination-bar {
@@ -345,7 +348,7 @@ body:not(.ad-mode) :is(.shop-nav,.rec-tools,dialog,.xp-fields input,.xp-fields s
   background-color: var(--glass);
 }
 body:not(.ad-mode) :is(.plan-card,.wc-panel) {
-  background: linear-gradient(125deg,#fff7dcf0,#f9b95c69 66%,#d7897f70);
+  background: linear-gradient(125deg,#fff7dcf0,#ffad1369 66%,#f3732870);
 }
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   body:not(.ad-mode) #header::before {
@@ -366,15 +369,15 @@ body:not(.ad-mode) :is(.plan-card,.wc-panel) {
 @media (hover:hover) {
   .destination-bar .module-nav a:not([aria-current]):hover {
     background: #ffffff8c;
-    box-shadow: inset 0 0 0 1px #22515855;
+    box-shadow: inset 0 0 0 1px #375a3155;
   }
 }
 @media (prefers-reduced-motion:no-preference) {
   .destination-bar .module-nav a { transition: background-color 160ms ease, box-shadow 160ms ease; }
 }
-body:not(.ad-mode) #main .listing-tile:nth-child(4n+2) { --tile-accent: var(--peche); }
-body:not(.ad-mode) #main .listing-tile:nth-child(4n+3) { --tile-accent: var(--nectarine); }
-body:not(.ad-mode) #main .listing-tile:nth-child(4n) { --tile-accent: var(--lagune); }
+body:not(.ad-mode) #main .listing-tile:nth-child(4n+2) { --tile-accent: var(--marigold); }
+body:not(.ad-mode) #main .listing-tile:nth-child(4n+3) { --tile-accent: var(--tangerine); }
+body:not(.ad-mode) #main .listing-tile:nth-child(4n) { --tile-accent: var(--honey); }
 body:not(.ad-mode) #main .tile-caption {
   border-top: 4px solid var(--tile-accent);
   background: linear-gradient(115deg,color-mix(in srgb,var(--tile-accent) 25%,transparent),transparent);
@@ -382,10 +385,40 @@ body:not(.ad-mode) #main .tile-caption {
 body:not(.ad-mode) #main .tile-kicker {
   display: inline-block;
   background: var(--tile-accent);
-  color: #10272d;
+  color: #30271c;
   padding: 3px 10px;
   border-radius: 999px;
   font-weight: 600;
 }
-body:not(.ad-mode) .navigation-petals i { background: linear-gradient(135deg,#ffdfa3,var(--nectarine)); }
-body:not(.ad-mode) .navigation-petals i:nth-child(even) { background: linear-gradient(135deg,var(--menthe),var(--lagune)); }
+body:not(.ad-mode) .navigation-petals i { background: linear-gradient(135deg,#ffdfa3,var(--tangerine)); }
+body:not(.ad-mode) .navigation-petals i:nth-child(even) { background: linear-gradient(135deg,var(--sage),var(--honey)); }
+
+/* The gift portrait sits beside the campaign title, clear of its tap target. */
+body:not(.ad-mode) .plp-banner {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto auto;
+  gap: clamp(10px,3vw,38px);
+  padding: 0 clamp(12px,3vw,40px);
+  border-radius: 16px;
+  text-decoration: none;
+}
+body:not(.ad-mode) .plp-banner::after { background: linear-gradient(98deg,#283c25ee,#385234dc); }
+body:not(.ad-mode) .plp-banner .gift-illustration {
+  position: static;
+  z-index: auto;
+  width: auto;
+  height: calc(100% - 10px);
+  max-height: 120px;
+  aspect-ratio: 1;
+  object-fit: cover;
+  object-position: center;
+  border: 2px solid #ffe5a1;
+  border-radius: 50%;
+}
+body:not(.ad-mode) .plp-banner b { background: var(--marigold); border-color: transparent; color: var(--ink); }
+@media (max-width:650px) {
+  body:not(.ad-mode) .plp-banner { height: auto; min-height: 100px; padding-block: 10px; grid-template-columns: minmax(0,1fr) auto; gap: 5px 12px; }
+  body:not(.ad-mode) .plp-banner span { align-self: end; font-size: clamp(1.2rem,5.4vw,1.85rem); }
+  body:not(.ad-mode) .plp-banner b { align-self: start; justify-self: start; }
+  body:not(.ad-mode) .plp-banner .gift-illustration { grid-area: 1 / 2 / 3 / 3; width: clamp(68px,22vw,100px); height: auto; }
+}

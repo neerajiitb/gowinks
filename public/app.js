@@ -128,7 +128,7 @@ function header() {
     badge = n ? '<span class="cart-dot">' + n + "</span>" : "";
 
   document.body.classList.toggle("ad-mode", inDark());
-  document.querySelector('meta[name="theme-color"]').content = inDark() ? "#35104b" : "#96c7b3";
+  document.querySelector('meta[name="theme-color"]').content = inDark() ? "#35104b" : "#93b673";
   const page = hash().split("?")[0].split("/")[1];
   document.body.classList.toggle("directory-mode", experiencePages.includes(page) || page === "connect");
   if (inDark()) {
@@ -196,7 +196,7 @@ $("#dialog").addEventListener("click", (e) => {
 
 function gardenHero(s) {
   return `<section class="garden-hero" aria-labelledby="garden-title">
-    <img class="garden-art" src="${esc(s.gardenImage)}" alt="" fetchpriority="high" width="1536" height="1024">
+    <img class="garden-art" src="${esc(s.gardenImage)}" alt="" fetchpriority="high" width="887" height="887">
     <div class="garden-copy"><p class="garden-label">The couples’ boutique</p>
       <h1 id="garden-title">${esc(s.gardenHeadline)} <em>${esc(s.gardenScript)}</em></h1>
       <p class="garden-tagline">${esc(s.gardenTagline)}</p>
@@ -427,7 +427,7 @@ function shop(route) {
     ["under", "Below ₹1,500", source.filter((p) => p.price < 1500).length],
     ["over", "₹1,500 and above", source.filter((p) => p.price >= 1500).length],
   ];
-  return `<section class="plp">${crumbs(c?.name || "All products")}<a class="plp-banner" href="#/gifting"><img src="${esc(state.settings.heroImage)}" alt=""><span>The Romantic Gift Edit</span><b>SHOP NOW</b></a><div class="plp-title"><h1>${esc(title)}</h1><span>${matches.length} products</span></div><nav class="product-categories" aria-label="Product collections">${link("/shop","All products")}${cats().map(k=>link("/shop/"+k.id,esc(k.short || k.name))).join("")}${link("/boutique","Boutique edits")}</nav><div class="plp-tools"><button data-plp-stock="all" class="${!filters.stock ? "active" : ""}">ALL</button><button data-plp-stock="in" class="${filters.stock ? "active" : ""}">IN STOCK</button><button data-act="listing-filters" class="plp-mobile-filter">${icon("filter")} FILTERS</button><select aria-label="Sort by" id="sort">${options("featured", "POPULAR")}${options("low", "PRICE: LOW TO HIGH")}${options("high", "PRICE: HIGH TO LOW")}${options("name", "NAME: A TO Z")}</select></div><div class="filter-chips"><span>FILTERED BY</span>${c ? link("/shop", esc(c.name) + " &nbsp; ×") : "<b>All products</b>"}${filters.range !== "all" ? '<button data-plp-range="all">' + (filters.range === "under" ? "Below ₹1,500" : "₹1,500 and above") + " &nbsp; ×</button>" : ""}${filters.stock ? '<button data-plp-stock="all">In stock &nbsp; ×</button>' : ""}</div><div class="plp-body"><aside class="plp-side"><h2>FILTERS</h2><section><h3>Price</h3>${ranges.map(([k, l, n]) => `<button class="filter-check ${filters.range === k ? "checked" : ""}" data-plp-range="${k}">${esc(l)} (${n})</button>`).join("")}</section><section><h3>Category</h3>${cats()
+  return `<section class="plp">${crumbs(c?.name || "All products")}<a class="plp-banner" href="#/gifting"><img src="${esc(state.settings.heroImage)}" alt=""><span>The Romantic Gift Edit</span><b>SHOP NOW</b><img class="gift-illustration" src="${esc(state.settings.gardenImage)}" alt="" width="887" height="887"></a><div class="plp-title"><h1>${esc(title)}</h1><span>${matches.length} products</span></div><nav class="product-categories" aria-label="Product collections">${link("/shop","All products")}${cats().map(k=>link("/shop/"+k.id,esc(k.short || k.name))).join("")}${link("/boutique","Boutique edits")}</nav><div class="plp-tools"><button data-plp-stock="all" class="${!filters.stock ? "active" : ""}">ALL</button><button data-plp-stock="in" class="${filters.stock ? "active" : ""}">IN STOCK</button><button data-act="listing-filters" class="plp-mobile-filter">${icon("filter")} FILTERS</button><select aria-label="Sort by" id="sort">${options("featured", "POPULAR")}${options("low", "PRICE: LOW TO HIGH")}${options("high", "PRICE: HIGH TO LOW")}${options("name", "NAME: A TO Z")}</select></div><div class="filter-chips"><span>FILTERED BY</span>${c ? link("/shop", esc(c.name) + " &nbsp; ×") : "<b>All products</b>"}${filters.range !== "all" ? '<button data-plp-range="all">' + (filters.range === "under" ? "Below ₹1,500" : "₹1,500 and above") + " &nbsp; ×</button>" : ""}${filters.stock ? '<button data-plp-stock="all">In stock &nbsp; ×</button>' : ""}</div><div class="plp-body"><aside class="plp-side"><h2>FILTERS</h2><section><h3>Price</h3>${ranges.map(([k, l, n]) => `<button class="filter-check ${filters.range === k ? "checked" : ""}" data-plp-range="${k}">${esc(l)} (${n})</button>`).join("")}</section><section><h3>Category</h3>${cats()
     .map((cat) =>
       link(
         "/shop/" + cat.id,

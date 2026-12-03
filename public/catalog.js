@@ -166,7 +166,7 @@ export const experiences = [
 }));
 
 export const settings = {
-  experienceTitle:"A city made", experienceAccent:"for two.", experienceCover:"/images/ncr/cover.webp",
+  experienceTitle:"A city made", experienceAccent:"for two.", experienceCover:"/images/knit-couple-date.webp",
   experienceIntro:"Discover intimate dinners, quiet escapes and dates worth sharing across Delhi NCR.",
   connectLive:false,
   reels: ["noir-chocolate", "evening-duet", "velvet-flame", "afterglow-oil", "rose-cacao", "slow-sunday"].map((productId) => ({
@@ -182,7 +182,7 @@ export const settings = {
   gardenHeadline: "A little more",
   gardenScript: "romance.",
   gardenTagline: "Gifts to unwrap, dates to remember, and new ways to connect. Everything for two, in one place.",
-  gardenImage: "/images/rosewater-garden.webp",
+  gardenImage: "/images/knit-couple-gift.webp",
   heroImage: "/images/edit-1.webp",
   heroVideo: "/images/campaign.mp4",
   heroLink: "/gifting",

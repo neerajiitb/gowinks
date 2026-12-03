@@ -25,7 +25,7 @@ export function mountExperiences(main, listings, id, { esc, fmt, night=false, se
     `<label>${title}<select name="${key}"><option value="">${all}</option>${options.map(value => `<option value="${esc(value)}"${value === params.get(key) ? " selected" : ""}>${esc(value)}</option>`).join("")}</select></label>`;
   const unique = key => [...new Set(listings.map(entry => entry[key]).filter(Boolean))].sort();
   main.innerHTML = `<div class="xp-directory">
-    <section class="date-cover"><img class="date-art" fetchpriority="high" src="${esc(night ? "/images/ncr/stay.webp" : settings.experienceCover || "/images/ncr/cover.webp")}" alt="">
+    <section class="date-cover"><img class="date-art" fetchpriority="high" src="${esc(night ? "/images/ncr/stay.webp" : settings.experienceCover || "/images/knit-couple-date.webp")}" alt="">
       <div class="date-copy"><p class="garden-label">${night ? "After Dark · 18+" : "Winks Experience · Delhi NCR"}</p>
       <h1>${night ? "Just the" : esc(settings.experienceTitle || "A city made")} <em>${night ? "two of you." : esc(settings.experienceAccent || "for two.")}</em></h1>
       <p>${night ? "Explore private honeymoon stays and evening rituals for two." : esc(settings.experienceIntro || "Discover intimate dinners, quiet escapes and dates worth sharing across Delhi NCR.")}</p>
