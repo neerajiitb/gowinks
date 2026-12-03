@@ -77,7 +77,8 @@
   display: block;
   pointer-events: none;
   border-radius: 50%;
-  background: radial-gradient(ellipse, #fff5dbb3 0%, #e4b79b70 33%, transparent 70%);
+  --default-light: radial-gradient(ellipse, #fff5dbb3 0%, #e4b79b70 33%, transparent 70%);
+  background-image: var(--tap-light,var(--default-light));
 }
 .tap-glow {
   width: 76px;
@@ -85,6 +86,7 @@
   margin: -38px 0 0 -38px;
 }
 .route-glow {
+  background-image: var(--route-light,var(--default-light));
   top: 0;
   left: 0;
   right: 0;

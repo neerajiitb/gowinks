@@ -1,24 +1,31 @@
 body:not(.ad-mode) {
-  --umber: #362719;
-  --bronze: #68431e;
-  --antique-gold: #bd9451;
-  --sandstone: #f2e2d4;
-  --parchment: #f7eee4;
-  --champagne: #f0cd87;
+  --nectarine: #d7897f;
+  --peche: #f9b95c;
+  --menthe: #96c7b3;
+  --lagune: #6398a9;
+  --umber: #172f37;
+  --bronze: #184b50;
+  --antique-gold: var(--nectarine);
+  --sandstone: #d9eee1;
+  --parchment: #ecf6ee;
+  --champagne: var(--peche);
   --wine: var(--bronze);
   --garnet: var(--umber);
-  --ink: #251c17;
-  --muted: #594a3b;
-  --paper: #fffcf8;
-  --pink: var(--sandstone);
-  --blush: #faeee8;
-  --peach: #fff9e9;
-  --coral: #72562c;
-  --gold: #76501d;
-  --line: #dfcfc2;
-  --glass: rgb(255 252 247 / 88%);
+  --ink: #172f37;
+  --muted: #415951;
+  --paper: #fffaf1;
+  --pink: #f8d7ca;
+  --blush: #ffead7;
+  --peach: #fff9ed;
+  --coral: #802e36;
+  --gold: #315b62;
+  --line: #b9cfc2;
+  --glass: rgb(253 255 248 / 86%);
   --film-base: var(--umber);
-  --mast-gradient: linear-gradient(110deg, #322b23, #574836 62%, #6d512f);
+  --mast-gradient: linear-gradient(110deg,#173d47,#265963 62%,#18474a);
+  --tap-light: radial-gradient(ellipse,#fffbd1df,var(--peche) 12%,#d7897f70 40%,transparent 70%);
+  --route-light: radial-gradient(ellipse,#e6ffeddf,#96c7b390 32%,#6398a948 52%,transparent 72%);
+  accent-color: var(--bronze);
 }
 .destination-bar {
   display: flex;
@@ -34,11 +41,11 @@ body:not(.ad-mode) {
   min-height: 40px;
   padding-inline: clamp(8px, 1.3vw, 20px);
   border: 0;
-  border-radius: 0;
+  border-radius: 999px;
   color: var(--umber);
   font-weight: 600;
 }
-.destination-bar .module-nav a[aria-current] { color: var(--bronze); background: #ffffff80; box-shadow: inset 0 -2px #94693c; }
+.destination-bar .module-nav a[aria-current] { color: var(--peach); background: var(--umber); box-shadow: inset 0 -2px #ffffff30; }
 
 body:not(.ad-mode) .shop-mast {
   background: linear-gradient(110deg, var(--paper), #f2e9d8 68%, #e7d7b7);
@@ -53,14 +60,14 @@ body:not(.ad-mode) .nav-monogram { background: var(--wine); }
 body:not(.ad-mode) .inside { background: var(--paper); }
 body:not(.ad-mode) :is(.shop-live, .shop-badges span, .retail-foot, .notice, .feedback, .chip, .activity-pass-summary) { background: var(--blush); color: var(--wine); }
 body:not(.ad-mode) .shop-live span::before { background: var(--antique-gold); }
-body:not(.ad-mode) .rec-tools { background: #faf7eff5; border-color: var(--line); }
-body:not(.ad-mode) .card-view { background: #44392ced; }
-body:not(.ad-mode) .plp-banner::after { background: #44392cad; }
+body:not(.ad-mode) .rec-tools { background: var(--glass); border-color: var(--line); }
+body:not(.ad-mode) .card-view { background: #173d47ed; }
+body:not(.ad-mode) .plp-banner::after { background: #173d47ad; }
 body:not(.ad-mode) .pd-buy button:first-child { background: var(--wine); color: white; border-color: var(--wine); }
 body:not(.ad-mode) .xp-cover { background: var(--mast-gradient); }
 body:not(.ad-mode) :is(.xp-cover h1 span, .wc-hero h1 i) { color: var(--sandstone); font: 400 1.07em/1.1 var(--font-family); letter-spacing: 0; }
 body:not(.ad-mode) .xp-gallery-stage { background: var(--umber); }
-body:not(.ad-mode) .xp-card-image span { background: #4a3b27ed; }
+body:not(.ad-mode) .xp-card-image span { background: #193e46ed; }
 body:not(.ad-mode) .xp-preview-note { background: var(--blush); border-color: var(--coral); }
 body:not(.ad-mode) :is(.wc,.wc-home) { --wc-wine: var(--wine); --wc-ink: var(--ink); --wc-paper: var(--paper); --wc-brass: var(--champagne); --wc-line: var(--line); }
 body:not(.ad-mode) :is(.wc-home,.wc-hero)::after { background: linear-gradient(90deg, #44392ceb 3%, #6d512fbd 40%, transparent 85%); }
@@ -171,7 +178,7 @@ body:not(.ad-mode) .garden-signoff { color: var(--sandstone); font: 400 1.95rem/
   .date-section-head{margin-top:24px}.ad-mode .module-nav{gap:0;padding:0;justify-content:space-evenly}.ad-mode .module-nav a{padding-inline:5px}.ad-mode .module-nav svg{display:none}
 }
 
-/* Warm paper surfaces and jewellery-toned details throughout the daytime store. */
+/* Shared daytime controls and surfaces. */
 body:not(.ad-mode) .date-cover {
   box-shadow: inset 0 -1px var(--line);
 }
@@ -199,65 +206,108 @@ body:not(.ad-mode) :focus-visible { outline-color: var(--gold); }
 body:not(.ad-mode) .retail-credit :focus-visible { outline-color: var(--champagne); }
 body:not(.ad-mode) ::selection { background: var(--sandstone); color: var(--umber); }
 
-/* Ivory marble and satin brass from the daytime identity. */
-body:not(.ad-mode) {
-  --stone: url("/images/ivory-marble.svg");
-  background-color: var(--paper);
-  accent-color: var(--bronze);
-}
+/* Mint and lagoon frame the catalog. The large warm arch echoes the reference interior. */
 body:not(.ad-mode) :is(.xp-directory,.concierge-page,.connect-soon,.category-stage,.picked,.watch-shop,.plp,.inside,.pdp) {
   background-color: var(--paper);
-  background-image: linear-gradient(120deg,#fffdf8d9,#fff8f3bb),var(--stone);
-  background-size: auto,960px 640px;
+  background-image: radial-gradient(ellipse at 0 0,#96c7b380,transparent 68%),
+                    linear-gradient(120deg,#eff8ea,#fff3df 63%,#f7d3c7);
+  background-size: 100% 35rem,100% 100%;
+  background-repeat: no-repeat;
 }
-body:not(.ad-mode) .shop-mast { background: linear-gradient(110deg,#fffdf8eb 12%,#f8eae1db 45%,#fffdf8eb 65%,#fff1dcde); }
-body:not(.ad-mode) .destination-bar { background: linear-gradient(110deg,#f5e3d6ed,#fff7e9ef 62%,#efd9cfef); color: var(--umber); }
-body:not(.ad-mode) :is(.date-cover,.garden-hero) { background: #faf0e5; color: var(--ink); }
-body:not(.ad-mode) :is(.date-art,.garden-art) { filter: sepia(.14) saturate(1.06); }
+body:not(.ad-mode) .shop-mast { background: linear-gradient(105deg,#fff4d9f0,#fee1bbdc 58%,#f6c6b7df); }
+body:not(.ad-mode) .destination-bar {
+  background: linear-gradient(100deg,#96c7b3f5,#b9decbf5 48%,#81b0baf2);
+  color: var(--ink);
+}
+body:not(.ad-mode) :is(.date-cover,.garden-hero) {
+  display: grid;
+  grid-template-columns: minmax(0,1.08fr) minmax(0,1fr);
+  gap: clamp(24px,4vw,70px);
+  padding: clamp(24px,4vw,68px) clamp(24px,6vw,96px);
+  background: linear-gradient(115deg,var(--peche),#ffc180 44%,var(--nectarine) 84%);
+  color: var(--ink);
+}
 body:not(.ad-mode) :is(.date-cover,.garden-hero)::before {
-  background: linear-gradient(90deg,#fffbf5 0%,#fff6ecf7 31%,#f9e9dfe6 52%,#fff2df32 76%,transparent);
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 8% 6%,#ffdf9999 0 38%,transparent 38.15%),
+              radial-gradient(ellipse at 102% 102%,#6398a9c9 0 24%,#96c7b3cc 24.15% 34%,transparent 34.15%);
+}
+body:not(.ad-mode) :is(.date-art,.garden-art) {
+  position: relative;
+  inset: auto;
+  z-index: 0;
+  grid-area: 1 / 2;
+  align-self: center;
+  width: 100%;
+  height: clamp(245px,28vw,430px);
+  object-fit: cover;
+  border-radius: 48% 48% 24px 24px / 55% 55% 24px 24px;
+  border: 3px solid #fff6dbe8;
+  box-shadow: 8px 8px 0 #19485197;
+}
+body:not(.ad-mode) :is(.date-copy,.garden-copy) {
+  grid-area: 1 / 1;
+  width: auto;
+  max-width: none;
+  margin: 0;
+  padding: 0;
 }
 body:not(.ad-mode) :is(.date-cover,.garden-hero) :is(.garden-tagline,.garden-label,.garden-explore) { color: var(--umber); }
 body:not(.ad-mode) :is(.date-cover,.garden-hero) .garden-label::before { background: var(--champagne); }
-body:not(.ad-mode) :is(.date-cover,.garden-hero) .garden-shop { background: #f7eedc; color: #453720; box-shadow: inset 0 0 0 1px #d8bf90; }
-body:not(.ad-mode) :is(.date-cover,.garden-hero) .garden-shop:hover { background: #543226; }
+body:not(.ad-mode) :is(.date-cover,.garden-hero) .garden-shop { background: #f7eedc; color: var(--ink); box-shadow: inset 0 0 0 1px #d8bf90; }
+body:not(.ad-mode) :is(.date-cover,.garden-hero) .garden-shop:hover { background: #25535b; }
 body:not(.ad-mode) :is(.date-cover,.garden-hero) .garden-explore { text-decoration-color: var(--champagne); }
-body:not(.ad-mode) :is(.plan-card,.wc-panel,.retail-foot) { background: linear-gradient(115deg,#efe5d4e8,#f8f3e8dd),var(--stone) center/cover; }
-body:not(.ad-mode) :is(.stack input,.stack textarea,.stack select,.xp-fields select,.xp-fields input) { background-color: #fffdf7; color: var(--ink); border-color: #bbae93; }
+body:not(.ad-mode) :is(.plan-card,.wc-panel,.retail-foot) { background: linear-gradient(115deg,#96c7b3bb,#c7e2d5dd 55%,#6398a988); }
+body:not(.ad-mode) :is(.stack input,.stack textarea,.stack select,.xp-fields select,.xp-fields input) { background-color: #fffdf7; color: var(--ink); border-color: #89aca2; }
 body:not(.ad-mode) :is(.plp-title h1,.product-categories a,.price,.tile-meta strong,.garden-label,.wc-filters label) { color: var(--bronze); }
 body:not(.ad-mode) .product-categories a[aria-current],
 body:not(.ad-mode) .product-categories a:hover { background: var(--umber); color: var(--peach); }
 body:not(.ad-mode) .retail-credit { background: var(--mast-gradient); }
-body:not(.ad-mode) dialog::backdrop { background-color: #46332e45; }
+body:not(.ad-mode) dialog::backdrop { background-color: #264b5555; }
 body:not(.ad-mode) #toast { background: var(--umber); color: var(--peach); }
 @media (max-width:650px) {
-  body:not(.ad-mode) :is(.date-cover,.garden-hero)::before {
-    background:linear-gradient(0deg,#fcf4ec 0%,#fcf4ec calc(100% - 46vw),#fff1e6f0 calc(100% - 33vw),#fff5eb40 calc(100% - 18vw),transparent);
+  body:not(.ad-mode) :is(.date-cover,.garden-hero) {
+    grid-template-columns: minmax(0,1fr);
+    gap: 22px;
+    padding: 20px 6% 30px;
   }
+  body:not(.ad-mode) :is(.date-art,.garden-art) {
+    grid-area: 1 / 1;
+    justify-self: end;
+    width: 88%;
+    height: clamp(145px,43vw,235px);
+  }
+  body:not(.ad-mode) :is(.date-copy,.garden-copy) { grid-area: 2 / 1; }
 }
 
-/* Dark lettering over the pearl wash keeps hero copy readable across photographs. */
 body:not(.ad-mode) :is(.date-cover,.garden-hero) h1 {
   color: var(--umber);
   font-weight: 600;
 }
 body:not(.ad-mode) :is(.date-cover,.garden-hero) h1 em {
-  color: #754933;
+  color: #742734;
   font-weight: 500;
 }
 body:not(.ad-mode) :is(.date-cover,.garden-hero) .garden-shop {
-  background: linear-gradient(115deg,#633c30,#754834);
+  border-radius: 999px;
+  background: var(--umber);
   color: #fffaf5;
   box-shadow: inset 0 1px #ffe0ad55, 0 3px 10px #52302424;
 }
 body:not(.ad-mode) #main .listing-tile {
   background: var(--glass);
-  box-shadow: inset 0 1px #fffdf8, 0 4px 16px #54391612;
+  --tile-accent: var(--menthe);
+  box-shadow: 0 5px 16px #154a5120;
+  border-color: #88b6af9c;
 }
 body:not(.ad-mode) #main .tile-caption h3 { font-weight: 600; }
 body:not(.ad-mode) .destination-bar {
   padding: 5px clamp(12px,2.5vw,40px);
-  box-shadow: inset 0 -1px #b99758;
+  box-shadow: inset 0 -1px #38616855;
 }
 .destination-bar .ad-entry {
   position: relative;
@@ -295,7 +345,7 @@ body:not(.ad-mode) :is(.shop-nav,.rec-tools,dialog,.xp-fields input,.xp-fields s
   background-color: var(--glass);
 }
 body:not(.ad-mode) :is(.plan-card,.wc-panel) {
-  background: linear-gradient(125deg,#fffdf8ea,#f6e5d999);
+  background: linear-gradient(125deg,#fff7dcf0,#f9b95c69 66%,#d7897f70);
 }
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   body:not(.ad-mode) #header::before {
@@ -312,3 +362,30 @@ body:not(.ad-mode) :is(.plan-card,.wc-panel) {
     backdrop-filter: blur(12px);
   }
 }
+
+@media (hover:hover) {
+  .destination-bar .module-nav a:not([aria-current]):hover {
+    background: #ffffff8c;
+    box-shadow: inset 0 0 0 1px #22515855;
+  }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .destination-bar .module-nav a { transition: background-color 160ms ease, box-shadow 160ms ease; }
+}
+body:not(.ad-mode) #main .listing-tile:nth-child(4n+2) { --tile-accent: var(--peche); }
+body:not(.ad-mode) #main .listing-tile:nth-child(4n+3) { --tile-accent: var(--nectarine); }
+body:not(.ad-mode) #main .listing-tile:nth-child(4n) { --tile-accent: var(--lagune); }
+body:not(.ad-mode) #main .tile-caption {
+  border-top: 4px solid var(--tile-accent);
+  background: linear-gradient(115deg,color-mix(in srgb,var(--tile-accent) 25%,transparent),transparent);
+}
+body:not(.ad-mode) #main .tile-kicker {
+  display: inline-block;
+  background: var(--tile-accent);
+  color: #10272d;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+body:not(.ad-mode) .navigation-petals i { background: linear-gradient(135deg,#ffdfa3,var(--nectarine)); }
+body:not(.ad-mode) .navigation-petals i:nth-child(even) { background: linear-gradient(135deg,var(--menthe),var(--lagune)); }

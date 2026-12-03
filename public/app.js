@@ -128,7 +128,7 @@ function header() {
     badge = n ? '<span class="cart-dot">' + n + "</span>" : "";
 
   document.body.classList.toggle("ad-mode", inDark());
-  document.querySelector('meta[name="theme-color"]').content = inDark() ? "#35104b" : "#f5e6d9";
+  document.querySelector('meta[name="theme-color"]').content = inDark() ? "#35104b" : "#96c7b3";
   const page = hash().split("?")[0].split("/")[1];
   document.body.classList.toggle("directory-mode", experiencePages.includes(page) || page === "connect");
   if (inDark()) {
