@@ -1292,3 +1292,7 @@ body:has(dialog[open]) {
     transition: none !important;
   }
 }
+
+.account-options { display: grid; gap: .65rem; margin: 1rem 0; }
+.account-options .btn { width: 100%; min-height: 44px; }
+.account-options .feedback:empty, #mobile-auth-form .feedback:empty { display: none; }

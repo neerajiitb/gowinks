@@ -1,3 +1,4 @@
+import { customerToken, startGoogle, restoreCustomer, normalizeMobile, sendMobileCode, verifyMobileCode, signOutCustomer } from "./customer-auth.js";
 import { feedMarkup } from "./vertical-feed.js";
 import { plansPage, planOrderInfo } from "./memberships.js";
 import { mountConnect, stopConnect } from "./connect.js";
@@ -58,9 +59,11 @@ const cats = () => state.settings.categories,
   bagCount = () => savedActivities().length +
     Object.entries(bag).reduce((n, [id, q]) => n + (product(id) ? q : 0), 0);
 export async function api(url, data, access = inDark() ? darkToken() : "") {
+  const token = url === "/api/activity/pulse" ? "" : await customerToken();
   const res = await fetch(url, {
     method: data === undefined ? "GET" : "POST",
     headers: { ...(data === undefined ? {} : { "content-type": "application/json" }),
+      ...(token ? { "x-gw-customer-token": token } : {}),
       ...(access ? { "x-gw-after-dark": access } : {}) },
     body: data === undefined ? undefined : JSON.stringify(data),
   });
@@ -70,7 +73,9 @@ export async function api(url, data, access = inDark() ? darkToken() : "") {
   } catch {
     throw Error("The store is temporarily unavailable.");
   }
-  if (!res.ok) throw Error(result.error || "Request could not be completed.");
+  if (!res.ok) {
+    throw Object.assign(new Error(result.error || "Request could not be completed."), {status: res.status});
+  }
   return result;
 }
 async function refresh() {
@@ -584,18 +589,53 @@ function search() {
 const field = (key, label, val = "", opts = "") =>
   `<label>${esc(label)}<input name="${key}" value="${esc(val)}" ${opts}></label>`;
 function auth(register = false) {
+  const provider = state.customerAuth;
+  const choices = provider ? `<div class="account-options">
+    ${provider.google ? '<button class="btn" type="button" data-customer-google>Continue with Google</button>' : ""}
+    ${provider.phone ? '<button class="btn secondary" type="button" data-customer-phone>Continue with mobile number</button>' : ""}
+    <p class="feedback" role="status"></p></div>` : "";
   if (state.hosted) {
     open(
       "Your account",
-      `<p>Sign in to save your profile, wishlist and orders.</p><a class="btn" target="_top" href="/signin-with-chatgpt?return_to=${encodeURIComponent("/#" + (returnAfterAuth || "/account"))}">Sign in with ChatGPT</a>`,
+      `<p>Sign in to save your profile, wishlist and orders.</p>${choices}<a class="btn" target="_top" href="/signin-with-chatgpt?return_to=${encodeURIComponent("/#" + (returnAfterAuth || "/account"))}">Sign in with ChatGPT</a>`,
     );
     return;
   }
   open(
     register ? "Create your account" : "Welcome back",
-    `<form id="auth-form" data-mode="${register ? "register" : "login"}" class="stack">${register ? field("name", "Your name", "", "required autocomplete=name") : ""}${field("email", "Email address", "", "type=email required autocomplete=email")}${field("password", "Password", "", "type=password required minlength=10 maxlength=256 autocomplete=" + (register ? "new-password" : "current-password"))}<small>${register ? "Choose a password with at least 10 characters." : ""}</small><div class="feedback" role="alert"></div><button class="btn">${register ? "Create account" : "Sign in"}</button></form><p><button class="text-link" data-act="${register ? "login" : "register"}">${register ? "Already registered? Sign in" : "New to Go Winks? Create an account"}</button></p>`,
+    `${choices}<form id="auth-form" data-mode="${register ? "register" : "login"}" class="stack">${register ? field("name", "Your name", "", "required autocomplete=name") : ""}${field("email", "Email address", "", "type=email required autocomplete=email")}${field("password", "Password", "", "type=password required minlength=10 maxlength=256 autocomplete=" + (register ? "new-password" : "current-password"))}<small>${register ? "Choose a password with at least 10 characters." : ""}</small><div class="feedback" role="alert"></div><button class="btn">${register ? "Create account" : "Sign in"}</button></form><p><button class="text-link" data-act="${register ? "login" : "register"}">${register ? "Already registered? Sign in" : "New to Go Winks? Create an account"}</button></p>`,
   );
 }
+let pendingMobile = "";
+let resendAfter = 0;
+
+function mobileDialog(code = false) {
+  const entry = code
+    ? `<p>Enter the SMS code sent to ${esc(pendingMobile)}.</p>${field("code", "Verification code", "", 'type="text" inputmode="numeric" pattern="[0-9]{6,10}" minlength="6" maxlength="10" autocomplete="one-time-code" required')}`
+    : `<p>Your first verified sign-in creates your account.</p>${field("phone","Mobile number",pendingMobile,'type="tel" autocomplete="tel" placeholder="+91" maxlength="24" required')}`;
+  open(code ? "Verify your number" : "Continue with mobile",
+    `<form class="stack" id="mobile-auth-form" data-step="${code ? "verify" : "send"}">${entry}
+    <button class="btn" type="submit">${code ? "Verify and continue" : "Send SMS code"}</button>
+    <p class="feedback" role="status"></p></form>
+    ${code ? '<button type="button" class="text-link" data-customer-resend>Resend code</button> · <button type="button" class="text-link" data-customer-phone>Change number</button>' : ""}`);
+  $("#mobile-auth-form input").focus();
+}
+
+async function completeSignIn(destination, external = false) {
+  if (external) await api("/api/customer-auth/complete", {});
+  await refresh();
+  if (!state.user) throw new Error("Your session expired. Please sign in again.");
+  if (guestWishlist.length) {
+    const next = [...new Set([...state.user.wishlist, ...guestWishlist])];
+    await api("/api/profile", { wishlist: next });
+    state.user.wishlist = next;
+    guestWishlist = [];
+    save("wishlist", []);
+  }
+  returnAfterAuth = "";
+  goto(destination || "/account");
+}
+
 const addressFields = (v, required = true) =>
   `<div class="form-grid">${field("name", "Full name", v.name, required ? "required autocomplete=name" : "autocomplete=name")}${field("phone", "Mobile number", v.phone, 'type="tel" inputmode="numeric" pattern="[0-9]{10}" autocomplete=tel ' + (required ? "required" : ""))}<label class="full">Delivery address<textarea name="address" autocomplete="street-address" ${required ? "required minlength=5" : ""}>${esc(v.address)}</textarea></label>${field("city", "City", v.city, (required ? "required " : "") + "autocomplete=address-level2")}${field("state", "State / union territory", v.state, (required ? "required " : "") + "autocomplete=address-level1")}${field("pin", "PIN code", v.pin, 'inputmode="numeric" pattern="[0-9]{6}" autocomplete=postal-code ' + (required ? "required" : ""))}</div>`;
 function checkout() {
@@ -885,6 +925,25 @@ document.addEventListener("click", async (e) => {
   const el = e.target.closest("button,a");
   if (!el) return;
   motion.tap(el, e);
+  if (el.matches("[data-customer-phone]")) {
+    mobileDialog();
+    return;
+  }
+  if (el.matches("[data-customer-google],[data-customer-resend]")) {
+    const feedback = $("#dialog-body .feedback");
+    el.disabled = true;
+    try {
+      if (el.hasAttribute("data-customer-google")) await startGoogle(state.customerAuth, returnAfterAuth || "/account");
+      else {
+        if (Date.now() < resendAfter) throw new Error("Wait a minute before requesting another code.");
+        await sendMobileCode(state.customerAuth, pendingMobile);
+        resendAfter = Date.now() + 60000;
+        feedback.textContent = "A new code has been sent.";
+      }
+    } catch (error) { feedback.textContent = error.message; }
+    finally { el.disabled = false; }
+    return;
+  }
   if (el.matches(".skip")) {
     e.preventDefault();
     $("#main").focus();
@@ -1105,6 +1164,15 @@ document.addEventListener("click", async (e) => {
       }
       break;
     case "logout":
+      if (state.customerSession) {
+        try {
+          await signOutCustomer();
+          await refresh();
+          goto("/");
+          toast("Signed out");
+        } catch (err) { toast(err.message); }
+        return;
+      }
       if (state.hosted) {
         window.top.location.href = "/signout-with-chatgpt?return_to=/";
         return;
@@ -1153,6 +1221,7 @@ document.addEventListener("submit", async (e) => {
       "search-form",
       "coupon-form",
       "auth-form",
+      "mobile-auth-form",
       "profile-form",
       "help-form",
       "checkout-form",
@@ -1185,19 +1254,23 @@ document.addEventListener("submit", async (e) => {
         : "Offer removed.";
       return;
     }
+    if (f.id === "mobile-auth-form") {
+      if (f.dataset.step === "send") {
+        const phone = normalizeMobile(values.phone);
+        await sendMobileCode(state.customerAuth, phone);
+        pendingMobile = phone;
+        resendAfter = Date.now() + 60000;
+        mobileDialog(true);
+      } else {
+        await verifyMobileCode(state.customerAuth, pendingMobile, values.code.trim());
+        pendingMobile = "";
+        await completeSignIn(returnAfterAuth, true);
+      }
+      return;
+    }
     if (f.id === "auth-form") {
       await api("/api/auth/" + f.dataset.mode, values);
-      await refresh();
-      if (guestWishlist.length) {
-        const next = [...new Set([...state.user.wishlist, ...guestWishlist])];
-        await api("/api/profile", { wishlist: next });
-        state.user.wishlist = next;
-        guestWishlist = [];
-        save("wishlist", []);
-      }
-      const dest = returnAfterAuth || "/account";
-      returnAfterAuth = "";
-      goto(dest);
+      await completeSignIn(returnAfterAuth);
       return;
     }
     if (f.id === "profile-form") {
@@ -1224,7 +1297,17 @@ header();
 footer();
 render();
 refresh()
-  .then(() => {
+  .then(async () => {
+    try {
+      if (!state.user) {
+        const restored = await restoreCustomer(state.customerAuth);
+        if (restored?.route) return await completeSignIn(restored.route, true);
+        if (restored?.signedIn) await refresh();
+      }
+    } catch (err) {
+      if (err.status === 401 || err.status === 403) await signOutCustomer().catch(() => {});
+      toast(err.message);
+    }
     if (inDark() && $("#main [data-confirm-age]")) return;
     render();
   })

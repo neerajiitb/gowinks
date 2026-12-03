@@ -21,6 +21,16 @@ npm start
 
 Open http://localhost:3000. For a container deployment, copy the environment file and run `docker compose up --build -d`. The compose configuration binds to loopback. Put an HTTPS reverse proxy in front, set `COOKIE_SECURE=1` and keep the database volume backed up. The service reads environment changes on startup. Run `npm test` to exercise authorization, catalogue changes, inventory, checkout, payment verification and fulfillment with simulated providers.
 
+### Google and mobile customer sign-in
+
+Both editions support Google sign-in and verified mobile sign-in through Supabase Auth. The first verified sign-in creates a customer profile. Returning customers should use the same sign-in method. Existing store accounts and staff access keep their original sign-in method and order history.
+
+1. In a Supabase project dedicated to Go Winks, set the Auth Site URL to `https://www.gowinks.com`. Add the exact redirect URL `https://www.gowinks.com/?gw_auth=google` to Auth → URL Configuration. Add the equivalent URL separately for each development or staging origin you use.
+2. For Google, create a Web OAuth client in Google Cloud. Register the callback URL displayed by Supabase (typically `https://<project-ref>.supabase.co/auth/v1/callback`). Enter the Google client ID and secret in the Supabase Google provider, enable it, and allow the intended audience in Google's consent settings.
+3. For mobile, enable the Phone provider and configure an SMS sender in Supabase. Enable customer signups and set SMS rate limits. For development without delivery charges, use Supabase test phone numbers and fixed test codes in a separate test project. Live delivery depends on the SMS provider and may incur fees. Keep the production phone option disabled until delivery is approved and tested.
+4. Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` (the `sb_publishable_…` key) in the store environment. Enable each ready method individually with `GOWINKS_GOOGLE_AUTH=1` or `GOWINKS_PHONE_AUTH=1`. Use Sites runtime settings and redeploy for the hosted edition, or restart Node for self-hosting. Google and SMS provider secrets belong in Supabase.
+5. Test in a signed-out browser from Account and from checkout. Verify that signing out and returning with the same provider restores the same profile. A matching email or editable profile phone never links an existing staff or customer account by itself.
+
 ## Run the boutique
 
 Register the intended owner's local customer account. On the server, grant that specific account the administrator role after verifying its owner.

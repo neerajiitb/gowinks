@@ -60,7 +60,7 @@ const catalog = (await readFile("public/catalog.js", "utf8")).replaceAll(
     .replace(/^import .* from "\.\/after-dark\.mjs";/m, "")
     .replace(/^import .* from "\.\/shop-activity\.mjs";/m, "")
     .replace(/^import .* from "\.\/connect\.mjs";/m, "")
-    .replace(/^import .* from "\.\/(couples-products|ncr-dates|honeymoon|concierge)\.mjs";/gm, "")
+    .replace(/^import .* from "\.\/(couples-products|ncr-dates|honeymoon|concierge|customer-auth)\.mjs";/gm, "")
     .replace("export async function api", "async function api");
 const assetHelper = (await readFile("server/asset.mjs", "utf8")).replace(
   "export function assetResponse",
@@ -70,6 +70,7 @@ const darkHelper = (await readFile("server/after-dark.mjs", "utf8")).replace(/^e
 const connectSource = (await readFile("server/connect.mjs","utf8")).replace(/^export /gm,"");
 const additions = [];
 for (const [file, names] of [
+  ["customer-auth", ["customerAuthConfig","resolveCustomer"]],
   ["couples-products", ["couplesProducts","honeymoonExtras"]], ["ncr-dates",["ncrDates"]], ["honeymoon",["honeymoonDates"]],
   ["concierge", ["defaultPlans","validatePlans","membershipBrief","endOfTerm"]]
 ]) {

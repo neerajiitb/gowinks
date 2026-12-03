@@ -9,6 +9,7 @@ import { couplesProducts, honeymoonExtras } from "./couples-products.mjs";
 import { ncrDates } from "./ncr-dates.mjs";
 import { honeymoonDates } from "./honeymoon.mjs";
 import { defaultPlans, validatePlans, membershipBrief, endOfTerm } from "./concierge.mjs";
+import { customerAuthConfig, resolveCustomer } from "./customer-auth.mjs";
 import { connectApi } from "./connect.mjs";
 const json = (value, status = 200) =>
   Response.json(value, { status, headers: { "cache-control": "no-store" } });
@@ -152,7 +153,7 @@ async function profile(db, u) {
   ).first();
   return {
     name: u.name || "",
-    phone: "",
+    phone: u.loginPhone?.match(/^\+91(\d{10})$/)?.[1] || "",
     address: "",
     city: "",
     state: "",
@@ -166,7 +167,7 @@ async function profile(db, u) {
 async function permissions(env, u) {
   if (!u) return "visitor";
   if (
-    env.HOSTED &&
+    !u.customerProvider && env.HOSTED &&
     env.HOSTED_ADMIN_EMAIL &&
     u.email.toLowerCase() === env.HOSTED_ADMIN_EMAIL.toLowerCase()
   )
@@ -622,6 +623,14 @@ export async function api(req, env, u) {
       new URL(req.headers.get("origin")).origin !== new URL(req.url).origin
     )
       fail(403, "Cross-site request denied.");
+    u = await resolveCustomer(req, env, u);
+    if (path === "/api/customer-auth/complete" && method === "POST") {
+      if (!u?.customerProvider) fail(403, "A verified customer sign-in is required.");
+      const data = await profile(db, u);
+      await stmt(db, "INSERT INTO profiles (id,email,data) VALUES (?,?,?) ON CONFLICT(id) DO NOTHING",
+        u.id, u.email, JSON.stringify(data)).run();
+      return json({ ok: true });
+    }
     const mediaMatch = path.match(/^\/api\/media\/(day|night)\/([a-f0-9-]{36})$/);
     if (mediaMatch && method === "GET") {
       if (mediaMatch[1] === "night" && !await hasDarkAccess(req,db,true)) fail(403,"Confirm your age to view this image.");
@@ -689,6 +698,8 @@ export async function api(req, env, u) {
         products: await badgeProducts(db, list.filter(p => visible.has(p.id)), activity),
         experiences: list.filter((p) => p.kind && p.active && !p.afterDark),
         user: u ? { ...(await profile(db, u)), role } : null,
+        customerAuth: customerAuthConfig(env),
+        customerSession: !!u?.customerProvider,
         hosted: !!env.HOSTED,
         paymentsReady: !!(env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET),
       });
