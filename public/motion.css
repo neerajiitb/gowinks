@@ -70,3 +70,28 @@
   24% { opacity: 1; }
   100% { opacity: 0; transform: translate(var(--drift), var(--rise)) rotate(var(--turn)) scale(.85); }
 }
+
+.motion-glow {
+  position: fixed;
+  z-index: 16;
+  display: block;
+  pointer-events: none;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #fff5dbb3 0%, #e4b79b70 33%, transparent 70%);
+}
+.tap-glow {
+  width: 76px;
+  height: 76px;
+  margin: -38px 0 0 -38px;
+}
+.route-glow {
+  top: 0;
+  left: 0;
+  right: 0;
+  width: min(100%, 54rem);
+  height: clamp(7rem, 18vh, 11rem);
+  margin: -3rem auto 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .motion-glow { display: none; }
+}

@@ -3,8 +3,11 @@ export function createShopMotion(preference) {
   const active = new Set();
   let source;
   let petals;
+  let glow;
 
   function reset() {
+    glow?.remove();
+    glow = null;
     petals?.remove();
     petals = null;
     for (const animation of active) animation.cancel();
@@ -25,6 +28,39 @@ export function createShopMotion(preference) {
     active.add(animation);
     const release = () => active.delete(animation);
     animation.finished.then(release, release);
+  }
+
+  // A small, soft-edged light gives feedback without blurring text or the video feed.
+  function showGlow(kind, parent, x, y) {
+    if (preference.matches || document.hidden || !Element.prototype.animate) return;
+    glow?.remove();
+    const light = document.createElement("span");
+    glow = light;
+    light.className = "motion-glow " + kind;
+    light.setAttribute("aria-hidden", "true");
+    if (x !== undefined) {
+      light.style.left = x + "px";
+      light.style.top = y + "px";
+    }
+    parent.append(light);
+    const animation = light.animate([
+      { opacity: 0.76, scale: "0.72" },
+      { opacity: 0, scale: "1.12" },
+    ], { duration: kind === "route-glow" ? 360 : 290, easing: "ease-out" });
+    const release = () => {
+      light.remove();
+      if (glow === light) glow = null;
+    };
+    animation.finished.then(release, release);
+  }
+
+  function tap(control, event) {
+    if (preference.matches || event.button !== 0 || event.metaKey || event.ctrlKey ||
+        event.altKey || event.shiftKey || control.matches(":disabled,[aria-disabled=true]")) return;
+    const rect = control.getBoundingClientRect();
+    const x = event.detail ? event.clientX : rect.left + rect.width / 2;
+    const y = event.detail ? event.clientY : rect.top + rect.height / 2;
+    showGlow("tap-glow", control.closest("dialog[open]") || document.body, x, y);
   }
 
   function rememberProduct(anchor, event) {
@@ -70,6 +106,7 @@ export function createShopMotion(preference) {
     source = null;
     reset();
     if (preference.matches) return;
+    showGlow("route-glow", document.body);
     const section = hash.split(/[/?]/)[1] || "";
     if (["", "shop", "product", "edit", "gifting", "offers", "experiences", "connect", "wishlist"].includes(section)) scatterPetals();
     const stage = main.querySelector(".pd-main");
@@ -93,5 +130,5 @@ export function createShopMotion(preference) {
   function changePhoto(photo) {
     play(photo, [{ opacity: 0.65, scale: "1.02" }, { opacity: 1, scale: "1" }], 235);
   }
-  return { rememberProduct, enter, changePhoto };
+  return { tap, rememberProduct, enter, changePhoto };
 }

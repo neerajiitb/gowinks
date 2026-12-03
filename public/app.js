@@ -128,7 +128,7 @@ function header() {
     badge = n ? '<span class="cart-dot">' + n + "</span>" : "";
 
   document.body.classList.toggle("ad-mode", inDark());
-  document.querySelector('meta[name="theme-color"]').content = inDark() ? "#35104b" : "#44392c";
+  document.querySelector('meta[name="theme-color"]').content = inDark() ? "#35104b" : "#f5e6d9";
   const page = hash().split("?")[0].split("/")[1];
   document.body.classList.toggle("directory-mode", experiencePages.includes(page) || page === "connect");
   if (inDark()) {
@@ -884,6 +884,7 @@ window.addEventListener("hashchange", () => {
 document.addEventListener("click", async (e) => {
   const el = e.target.closest("button,a");
   if (!el) return;
+  motion.tap(el, e);
   if (el.matches(".skip")) {
     e.preventDefault();
     $("#main").focus();
